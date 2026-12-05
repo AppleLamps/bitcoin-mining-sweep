@@ -1,0 +1,31 @@
+/* Run against a local or public deployment with Playwright and Chromium. */
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const base = process.env.SITE_URL || 'http://127.0.0.1:8875/';
+const total = Number(process.env.EXPECTED_ROWS || 184);
+(async()=>{
+ const browser = await chromium.launch({headless:true,executablePath:process.env.CHROMIUM || undefined});
+ try {
+  for (const width of [320,390,1280]) {
+   const p = await browser.newPage({viewport:{width,height:800}});
+   const reply = await p.goto(base);
+   assert(reply.ok(),String(reply.status()));
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`overflow at ${width}px`);
+   assert.equal(await p.locator('#rows tr:visible').count(),total);
+   await p.locator('#filter').fill('30692');
+   assert.equal(await p.locator('#rows tr:visible').count(),1);
+   await p.locator('#filter').fill('not-a-tx');
+   assert.equal(await p.locator('#rows tr:visible').count(),0);
+   await p.locator('#filter').clear();
+   assert.equal(await p.locator('#rows tr:visible').count(),total);
+   await p.locator('summary').click();
+   assert.equal(await p.locator('details[open]').count(),1);
+   await p.close();
+  }
+  const p = await browser.newPage({javaScriptEnabled:false});
+  await p.goto(base);
+  assert.equal(await p.locator('#rows tr:visible').count(),total);
+  assert.equal(await p.locator('#filter:visible').count(),0);
+ } finally { await browser.close(); }
+ console.log(`Rendered and verified ${total} rows at 320, 390 and 1280px, including the no-JavaScript view.`);
+})().catch(e=>{console.error(e);process.exit(1)});
