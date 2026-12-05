@@ -1,9 +1,8 @@
-# Bitcoin Mining Sweep Tracker
+# Dormant Bitcoin Spends
+[Live ledger](https://applelamps.github.io/bitcoin-mining-sweep/)
 
-A dated, independently verifiable record of one transaction pattern on Bitcoin. The public build is confined to `docs/`, which contains only public-chain facts. The repository and its GitHub Pages site are public.
+The ledger tracks spends around 50 BTC from sources with no outgoing spend since 2009–2013. Incoming deposits do not disqualify a source. Mining rewards and ordinary transfers are both in scope; a sweep fingerprint is not required.
 
-The tracker counts one 50 BTC issuance for each distinct original mining reward, not gross transactions or balances. Separate old-reward spends are outside this tracker. Matching a pattern does not identify a person or establish ownership.
+The August–December 2026 tracking window is still being filled in. The current December snapshot contains 184 first spends of original 50 BTC outputs sharing the sweep pattern, and six separate spends additionally checked for earlier outgoing activity on the keys' standard addresses. This is not a complete count for the window.
 
-Build: `python3 scripts/build.py`. Update `data.json` only after auditing new exact outpoints and checking destination outspends. Record the verified cutoff and per-output status; don't extrapolate an old lookup. Publish GitHub Pages from `main:/docs`. The page displays the dated snapshot, not a real-time feed.
-
-Checks: `python3 tests/check.py` compares the no-JavaScript ledger with its CSV and JSON exports. To check the responsive rendering and search, serve `docs/` with `python3 -m http.server 8875 -d docs` and run `node tests/browser.cjs` with Playwright installed.
+Build with `python3 scripts/build.py`. GitHub Pages publishes `main:/docs`. The main exports are `dormant-spends.csv` and `dormant-spends.json`; the original sweep-only exports remain available. Run `python3 tests/check.py` to verify the static ledger against the exports.

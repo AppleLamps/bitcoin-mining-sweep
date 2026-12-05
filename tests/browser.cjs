@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const base = process.env.SITE_URL || 'http://127.0.0.1:8875/';
-const total = Number(process.env.EXPECTED_ROWS || 184);
+const total = Number(process.env.EXPECTED_ROWS || 190);
 (async()=>{
  const browser = await chromium.launch({headless:true,executablePath:process.env.CHROMIUM || undefined});
  try {
@@ -18,7 +18,10 @@ const total = Number(process.env.EXPECTED_ROWS || 184);
    assert.equal(await p.locator('#rows tr:visible').count(),0);
    await p.locator('#filter').clear();
    assert.equal(await p.locator('#rows tr:visible').count(),total);
-   await p.locator('summary').click();
+   await p.locator('#group').selectOption('Separate spend');
+   assert.equal(await p.locator('#rows tr:visible').count(),6);
+   await p.locator('#group').selectOption('');
+   await p.locator('summary').first().click();
    assert.equal(await p.locator('details[open]').count(),1);
    await p.close();
   }

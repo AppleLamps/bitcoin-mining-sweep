@@ -1,0 +1,50 @@
+[
+  {
+    "origin_txid": "445faa5b0f9b7ace9a0f12919557aee1a1e047a9b49a6b59140b7b8930b3b3a9",
+    "origin_height": 28704,
+    "txid": "e1122274772b824612f26dc05519b61b2eed4b7cb018de3ac98487731d522d79",
+    "spend_height": 978690,
+    "confirmed_utc": "2026-12-04T01:55:27+00:00",
+    "amount_sats": 5000000000
+  },
+  {
+    "origin_txid": "d36acb5dda16b6ec53f8bea0c16ce8016f92c7682e3908b9036b69af0e02cdfc",
+    "origin_height": 31391,
+    "txid": "fcb75daeeb2a76e2428c418d6c927c4cd8a7d63dfb603139761dd7c163cb738d",
+    "spend_height": 978690,
+    "confirmed_utc": "2026-12-04T01:55:27+00:00",
+    "amount_sats": 5000000000
+  },
+  {
+    "origin_txid": "9f2a9a0eb2d6957746d45ea81278c90c83b570d75de06f906854011dafb75507",
+    "origin_height": 62413,
+    "txid": "79737955d4c8f988a6b98dda530ed50eff3de5174389a08cb527bd275d29e515",
+    "spend_height": 978690,
+    "confirmed_utc": "2026-12-04T01:55:27+00:00",
+    "amount_sats": 5000000000
+  },
+  {
+    "origin_txid": "9b5c340675f7191eadf1b2683e2ac0aa9f0bf355d020b602922500a341444c89",
+    "origin_height": 61941,
+    "txid": "23ec29963153e1a651ca281e683e39f94170a2486fed0938fd8699664e0157f3",
+    "spend_height": 978701,
+    "confirmed_utc": "2026-12-04T03:32:06+00:00",
+    "amount_sats": 5000000000
+  },
+  {
+    "origin_txid": "c786828c32c981e2add7dec864e864ca21c0c46d6d8ed669fadcbd329073d33a",
+    "origin_height": 30539,
+    "txid": "7cafc71dc1d18d2e20342e071e1fd708a66413f060ae4575873bb6cbf1a4c424",
+    "spend_height": 978806,
+    "confirmed_utc": "2026-12-04T23:53:41+00:00",
+    "amount_sats": 5000000000
+  },
+  {
+    "origin_txid": "baec2020ba4d0479cc0b186de5abfe028b22202fc24453602f7f15cf78853a6f",
+    "origin_height": 61175,
+    "txid": "8dfdc06e1f077392d8c26df4780b8b2175a734f30a744a3006940387dcc5d294",
+    "spend_height": 978806,
+    "confirmed_utc": "2026-12-04T23:53:41+00:00",
+    "amount_sats": 5000000000
+  }
+]
