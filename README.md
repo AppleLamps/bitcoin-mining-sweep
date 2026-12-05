@@ -1,6 +1,6 @@
 # Bitcoin Mining Sweep Tracker
 
-A dated, independently verifiable record of one transaction pattern on Bitcoin. The public build is confined to `docs/`, which contains only public-chain facts. The repository is private; GitHub Pages serves the site publicly.
+A dated, independently verifiable record of one transaction pattern on Bitcoin. The public build is confined to `docs/`, which contains only public-chain facts. The repository and its GitHub Pages site are public.
 
 The tracker counts one 50 BTC issuance for each distinct original mining reward, not gross transactions or balances. Separate old-reward spends are outside this tracker. Matching a pattern does not identify a person or establish ownership.
 
