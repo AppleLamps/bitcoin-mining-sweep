@@ -19,6 +19,17 @@ seen=sum(r['status']!='Unverified' for r in rows)
 added=sum(r['spend_height']>978794 for r in rows)
 revision=f'<p class="delta"><strong>+{added} rewards / {added*50:,} BTC</strong> since the 6,000 BTC checkpoint at block 978,794.</p>' if added else ""
 days=Counter(r['confirmed_utc'][:10] for r in rows)
+start=datetime.fromisoformat(min(days))
+end=datetime.fromisoformat(max(days))
+from_label=f'{start:%b} {start.day}'
+if start==end:
+    date_range=f'{from_label}, {end.year}'
+elif start.year!=end.year:
+    date_range=f'{from_label}, {start.year}–{end:%b} {end.day}, {end.year}'
+elif start.month==end.month:
+    date_range=f'{from_label}–{end.day}, {end.year}'
+else:
+    date_range=f'{from_label}–{end:%b} {end.day}, {end.year}'
 peak=max(days.values())
 bars=[]
 for i,(date,qty) in enumerate(sorted(days.items())):
@@ -26,13 +37,13 @@ for i,(date,qty) in enumerate(sorted(days.items())):
     bars.append(f'<rect x="{x}" y="{y:.2f}" width="104" height="{h:.2f}" fill="#893a17"/><text x="{x+52}" y="{y-7:.2f}" text-anchor="middle">{qty}</text><text x="{x+52}" y="174" text-anchor="middle">{datetime.fromisoformat(date):%b %d}</text>')
 width=len(days)*178
 t=''.join(f'<tr data-search="{r["origin_height"]} {r["spend_height"]} {r["txid"]} {r["status"].lower()}"><td><a href="https://mempool.space/block/{r["origin_height"]}">{r["origin_height"]:,}</a></td><td>{r["spend_height"]:,}</td><td><a class="hash" href="https://mempool.space/tx/{r["txid"]}" aria-label="Bitcoin transaction {r["txid"]}">{r["txid"][:9]}…</a></td><td class="status">{r["status"]}</td></tr>' for r in rows)
-desc=f'{n} confirmed original mining rewards in the December 2026 Bitcoin sweep. Follow the original block, spend and onward status.'
+desc=f'{n} confirmed original mining rewards in the Bitcoin sweep ({date_range} UTC). Follow the original block, spend and onward status.'
 pages='https://applelamps.github.io/bitcoin-mining-sweep/'
 html=f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bitcoin Mining Sweep | Apple Lamps</title><meta name="description" content="{H(desc)}"><link rel="canonical" href="{pages}"><meta property="og:title" content="Bitcoin Mining Sweep"><meta property="og:description" content="{H(desc)}"><meta property="og:url" content="{pages}"><meta name="twitter:card" content="summary"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head>
 <body><header class="mast"><span class="eyebrow">Bitcoin / On-chain record</span><a href="https://x.com/lamps_apple">Apple Lamps</a></header><main>
-<section class="hero"><span class="stamp">December 2026 · Verified snapshot</span><h1>Bitcoin Mining Sweep</h1><p class="dek">Original mining rewards spent in a matching series of Bitcoin transactions. Through block <a href="https://mempool.space/block/{v['cutoff']}">{v['cutoff']:,}</a> · {H(v['cutoff_utc'])} UTC.</p>{revision}</section>
+<section class="hero"><span class="stamp">Sweeps recorded: {date_range} (UTC)</span><h1>Bitcoin Mining Sweep</h1><p class="dek">Original mining rewards spent in a matching series of Bitcoin transactions. Through block <a href="https://mempool.space/block/{v['cutoff']}">{v['cutoff']:,}</a> · {H(v['cutoff_utc'])} UTC.</p>{revision}</section>
 <div class="numbers"><div class="stat"><span class="big">{btc:,}</span><span class="units">BTC at issuance</span></div><div class="stat"><span class="big">{n}</span><span class="units">Rewards swept</span></div><div class="stat"><span class="big">{onward}</span><span class="units">Spent onward</span></div></div>
 <section class="panel" aria-labelledby="daily"><h2 id="daily">When the rewards moved</h2><figure class="plot"><svg viewBox="0 0 {width} 186" role="img" aria-label="{H('; '.join(f'{k}: {q} rewards' for k,q in sorted(days.items())))}" font-family="system-ui" font-size="16" font-weight="600" fill="#211f18"><path d="M18 148H{width-18}" stroke="#c3b698"/>{''.join(bars)}</svg><figcaption>Confirmed reward spends by block date (UTC). Each reward was originally 50 BTC.</figcaption></figure></section>
 <section class="panel" aria-labelledby="ledger"><h2 id="ledger">Transaction ledger</h2><p class="hint">Newest spend block first. Status is for output 0 of the sweep, not the original mining output. {seen}/{n} outputs checked for this snapshot.</p>
