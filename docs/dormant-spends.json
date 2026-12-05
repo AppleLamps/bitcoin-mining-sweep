@@ -1,13 +1,45 @@
 {
-  "cutoff": 978922,
-  "cutoff_utc": "2026-12-05T19:24:41+00:00",
-  "latest_listed_block": 978922,
-  "latest_listed_utc": "2026-12-05T19:24:41+00:00",
+  "cutoff": 978928,
+  "cutoff_utc": "2026-12-05T20:10:00+00:00",
+  "latest_listed_block": 978928,
+  "latest_listed_utc": "2026-12-05T20:10:00+00:00",
   "minimum_sats_exclusive": 1000000000,
   "window_start": "2026-08-01",
   "window_end": "2026-12-31",
   "coverage": "partial",
   "records": [
+    {
+      "origin_height": 33757,
+      "origin_txid": "d684119260ddfa91db143ff8f56ea433671597c9a2f3c0b5e6fd6338a7660d3c",
+      "origin_vout": 0,
+      "origin_outpoints": [
+        "d684119260ddfa91db143ff8f56ea433671597c9a2f3c0b5e6fd6338a7660d3c:0"
+      ],
+      "source_script": "4104671e434ae269cc5161d31197afb4e6218024a42805f655155698a388b8401449824878ed0fef7454feec368fca73d7e00fb61120aded59d9367f20f99692db52ac",
+      "source_address": "1GZdhJM7K2h7vhgT2S5buiD2GiSy8qJygr",
+      "amount_sats": 5000000000,
+      "spend_height": 978928,
+      "confirmed_utc": "2026-12-05T20:10:00+00:00",
+      "txid": "fc5c1fbfeb94ca8153a84dd598f910fd410270f2fdeaa0b0baa83b5d89ca071c",
+      "group": "History checked",
+      "history": "No intervening outgoing spend found for source"
+    },
+    {
+      "origin_height": 32159,
+      "origin_txid": "9d7d3ac70da0f97c09383d63ace7ac84ff0678dfef0df92ceea630c4ea20576e",
+      "origin_vout": 0,
+      "origin_outpoints": [
+        "9d7d3ac70da0f97c09383d63ace7ac84ff0678dfef0df92ceea630c4ea20576e:0"
+      ],
+      "source_script": "41042999ecc17ab573b6de5c9b9bc1ea499766ed0300a5caf74bb58c89295ec84445566b8732e5f6c632135c179637117170830c503b4bb7e2855e0345a4056fb2d2ac",
+      "source_address": "1KFNbwAzUcphbEF1gGN7BMwdRFzRSiQrxH",
+      "amount_sats": 5000000000,
+      "spend_height": 978924,
+      "confirmed_utc": "2026-12-05T19:40:51+00:00",
+      "txid": "667b8c82eadfd894e4c57461b858e13623c3f005c3ecd7ae0f514c418e294ba3",
+      "group": "History checked",
+      "history": "No intervening outgoing spend found for source"
+    },
     {
       "origin_height": 33010,
       "origin_txid": "1725ca8578d688b3c1935a1e967204cd54bd6f99c17f8fc3394a1d3b9d52a319",
