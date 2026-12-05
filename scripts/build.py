@@ -23,7 +23,7 @@ wide=[{**r,'amount_sats':5_000_000_000,'group':'Sweep cohort','history':'First s
 wide += [{**r,'group':'History checked','history':'No intervening outgoing spend found for source'} for r in other+more]
 wide.sort(key=lambda r:(r['spend_height'],r['txid']),reverse=True)
 total=len(wide)
-assert total==len({(r['txid'],r.get('origin_txid'),r.get('origin_vout'),r.get('source_script')) for r in wide})
+assert total==len({(r['txid'],r.get('origin_txid'),r.get('origin_vout'),r.get('source_address')) for r in wide})
 btc=f"{sum(r['amount_sats'] for r in wide)/100_000_000:,.2f}"
 cutoff=max(wide,key=lambda r:r['spend_height'])
 months=sorted({r['confirmed_utc'][:7] for r in wide})
@@ -53,7 +53,7 @@ with (doc/'sweeps.csv').open('w',newline='') as f:
     w=csv.DictWriter(f,lineterminator=chr(10),fieldnames=['origin_height','spend_height','confirmed_utc','txid','destination_sats','status'])
     w.writeheader();w.writerows(rows)
 
-fields=['origin_height','origin_txid','origin_vout','origin_outpoints','source_script','amount_sats','spend_height','confirmed_utc','txid','group','history']
+fields=['origin_height','origin_txid','origin_vout','origin_outpoints','source_script','source_address','amount_sats','spend_height','confirmed_utc','txid','group','history']
 export=[{field:r.get(field) for field in fields} for r in wide]
 (doc/'dormant-spends.json').write_text(json.dumps({'cutoff':cutoff['spend_height'],'cutoff_utc':cutoff['confirmed_utc'],'latest_listed_block':cutoff['spend_height'],'latest_listed_utc':cutoff['confirmed_utc'],'minimum_sats_exclusive':1_000_000_000,'window_start':'2026-08-01','window_end':'2026-12-31','coverage':'partial','records':export},indent=2)+'\n')
 with (doc/'dormant-spends.csv').open('w',newline='') as f:
