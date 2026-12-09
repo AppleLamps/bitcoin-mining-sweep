@@ -35,5 +35,5 @@ assert data['block_scan']['latest_block']>=data['latest_listed_block']
 assert f"{data['block_scan']['latest_block']:,}" in page
 assert all(';'.join(r['origin_outpoints'] or [])==c['origin_outpoints'] for r,c in zip(rows,export))
 assert len({o for r in rows for o in r['origin_outpoints'] or []})==sum(len(r['origin_outpoints'] or []) for r in rows)
-assert 'August–December 2026' in page and 'At least 1.00 BTC' in page and '2009–2013' in page and 'ghp_' not in page
+assert 'January–December 2026' in page and 'At least 1.00 BTC' in page and '2009–2013' in page and 'ghp_' not in page
 print(f'{len(rows)} spends match the combined HTML, CSV and JSON; all {len(sweeps["records"])} sweep records preserved')
