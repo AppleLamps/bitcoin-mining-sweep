@@ -18,3 +18,5 @@ Where the cached explorer history accounts for every indexed transaction of a so
 ## Possible related clusters
 
 The public section at `#related-clusters` highlights verified funding and spending paths without assigning ownership. `related-clusters.json` records the evidence scope, featured examples, and exact prior outputs in 38 later merges drawn from the ledger snapshot at block 979,453. Only prior outputs of at least 1 BTC count toward a later merge. A shared receiver or transaction pattern is not an identity claim, and later flows are not added to ledger totals.
+
+The interactive ledger starts with 25 records per page, with 50, 100, and 150 available. Search, group filters, and sorting apply to the full ledger before paging. The panel keeps its own scroll position separate from the rest of the page. Without JavaScript all records remain available inside the same bounded panel.

@@ -5,32 +5,61 @@ const rows = Array.from(body.rows).sort((a,b) => Number(a.dataset.i) - Number(b.
 const count = document.querySelector('#shown');
 const group = document.querySelector('#group');
 const sort = document.querySelector('#sort');
+const pageSize = document.querySelector('#page-size');
+const scroller = document.querySelector('#ledger-scroll');
+const previous = document.querySelector('#previous-page');
+const next = document.querySelector('#next-page');
+const pageNumber = document.querySelector('#page-number');
+const empty = document.querySelector('#ledger-empty');
 const number = new Intl.NumberFormat('en-US');
-function show() {
-  const query = filter.value.trim().toLowerCase().replaceAll(',', '');
-  let n = 0;
-  for (const row of rows) {
-    row.hidden = !row.dataset.search.includes(query) || Boolean(group.value && row.dataset.group !== group.value);
-    if (!row.hidden) n++;
-  }
-  count.textContent = `${number.format(n)} of ${number.format(rows.length)} records`;
-}
-function reorder() {
-  const ordered = [...rows];
+const dialog = document.querySelector('#record-dialog');
+let page = 1;
+let matches = [];
+let ordered = [];
+
+function orderRows() {
+  ordered = [...rows];
   if (sort.value === 'oldest') ordered.reverse();
   if (sort.value === 'held') ordered.sort((a,b) => Number(b.dataset.held) - Number(a.dataset.held));
   if (sort.value === 'largest') ordered.sort((a,b) => Number(b.dataset.amount) - Number(a.dataset.amount));
-  const fragment = document.createDocumentFragment();
-  for (const row of ordered) fragment.append(row);
-  body.append(fragment);
 }
-filter.addEventListener('input',show);
-group.addEventListener('change',show);
-sort.addEventListener('change',reorder);
-for (const el of [filter,group,sort,document.querySelector('#filter-label')]) el.hidden = false;
-show();
 
-const dialog = document.querySelector('#record-dialog');
+function showPage() {
+  const size = Number(pageSize.value) || 25;
+  const pages = Math.max(1, Math.ceil(matches.length / size));
+  page = Math.max(1, Math.min(page, pages));
+  const start = (page - 1) * size;
+  const end = Math.min(start + size, matches.length);
+  const fragment = document.createDocumentFragment();
+  for (const row of matches.slice(start, end)) fragment.append(row);
+  body.replaceChildren(fragment);
+  scroller.scrollTop = 0;
+
+  const format = n => number.format(n);
+  count.textContent = matches.length
+    ? `Showing ${format(start + 1)}–${format(end)} of ${format(matches.length)} ${matches.length === 1 ? 'record' : 'records'}`
+    : 'Showing 0 records';
+  pageNumber.textContent = matches.length ? `Page ${format(page)} of ${format(pages)}` : 'No pages';
+  previous.disabled = page === 1;
+  next.disabled = page === pages;
+  empty.hidden = matches.length > 0;
+}
+
+function resetPage() {
+  const query = filter.value.trim().toLowerCase().replaceAll(',', '');
+  matches = ordered.filter(row => row.dataset.search.includes(query)
+    && (!group.value || row.dataset.group === group.value));
+  page = 1;
+  showPage();
+}
+
+filter.addEventListener('input',resetPage);
+group.addEventListener('change',resetPage);
+sort.addEventListener('change',() => { orderRows(); resetPage(); });
+pageSize.addEventListener('change',resetPage);
+previous.addEventListener('click',() => { if (!previous.disabled) { page--; showPage(); } });
+next.addEventListener('click',() => { if (!next.disabled) { page++; showPage(); } });
+
 const content = document.querySelector('#record-body');
 const root = 'https://mempool.space/';
 let dataPromise;
@@ -138,4 +167,10 @@ if (typeof dialog.showModal === 'function') {
       }
     }
   });
+}
+
+orderRows();
+resetPage();
+for (const el of [filter,group,sort,...['#filter-label','#page-size-control','#ledger-pager'].map(s => document.querySelector(s))]) {
+  el.hidden = false;
 }

@@ -64,3 +64,21 @@ dialog summary{cursor:pointer;font-weight:650}
 .cluster-joins li:last-child{border:0}
 .cluster-joins small{display:block;font-size:.8rem;color:var(--sub)}
 @media(max-width:660px){.cluster-grid{grid-template-columns:minmax(0,1fr)}.cluster-joins li{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the ledger independent of the page's vertical scroll. */
+.ledger-scroll{max-height:clamp(17rem,55vh,38rem);overflow:auto;border:1px solid var(--border);border-radius:.2rem;background:var(--paper)}
+.ledger-scroll .ledger th{border-top:0}
+.ledger-pager,.ledger-pager nav,.page-size{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem}
+.ledger-pager{justify-content:space-between;margin:.6rem 0;font-size:.875rem}
+.ledger-pager p{margin:0;color:var(--sub);font-variant-numeric:tabular-nums}
+.ledger-pager button{font:inherit;background:#fff9eb;color:var(--ink);border:1px solid var(--border);padding:.3rem .55rem;cursor:pointer;min-height:2rem}
+.ledger-pager button:disabled{cursor:default;opacity:.55}
+.ledger-empty{margin:0;padding:1rem}
+@media(min-width:661px){
+  .ledger-scroll .ledger thead th{position:sticky;top:0;z-index:1;background:var(--paper);box-shadow:0 1px var(--border)}
+}
+@media(max-width:660px){
+  .ledger-scroll{max-height:clamp(15rem,50vh,30rem)}
+  .page-size{grid-column:1/-1}
+  .page-size select{width:auto}
+}
