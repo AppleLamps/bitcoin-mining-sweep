@@ -1,0 +1,11 @@
+{
+  "first_block": 960482,
+  "latest_block": 979453,
+  "first_timestamp": "2026-08-01T00:04:19+00:00",
+  "latest_timestamp": "2026-12-09T17:46:39+00:00",
+  "unique_blocks": 18972,
+  "transaction_rows": 85170562,
+  "source": "AWS Public Blockchain Data",
+  "source_url": "https://registry.opendata.aws/aws-public-blockchain/",
+  "new_source_records": 692
+}

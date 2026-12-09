@@ -24,6 +24,16 @@ assert all(r['amount_sats']==int(c['amount_sats']) for r,c in zip(rows,export))
 sweeps,_=load('sweeps')
 assert {r['txid'] for r in rows if r['group']=='Sweep cohort'}=={r['txid'] for r in sweeps['records']}
 assert len(rows)>=190 and p.groups.count('History checked')>=6
-assert all(r['amount_sats']>1_000_000_000 for r in rows)
-assert 'August–December 2026' in page and 'More than 10 BTC' in page and '2009–2013' in page and 'ghp_' not in page
+assert data['minimum_sats_inclusive']==100_000_000
+assert data['minimum_sats_exclusive']==data['minimum_sats_inclusive']-1
+assert all(r['amount_sats']>=data['minimum_sats_inclusive'] for r in rows)
+one_btc='7978d946bef173f16c2ed9ed842b2be07b2420401a4011bc198240d19d8a3a00'
+edge=[r for r in rows if r['txid']==one_btc]
+assert len(edge)==5 and len({r['source_address'] for r in edge})==5
+assert all(r['amount_sats']==100_000_000 for r in edge)
+assert data['block_scan']['latest_block']>=data['latest_listed_block']
+assert f"{data['block_scan']['latest_block']:,}" in page
+assert all(';'.join(r['origin_outpoints'] or [])==c['origin_outpoints'] for r,c in zip(rows,export))
+assert len({o for r in rows for o in r['origin_outpoints'] or []})==sum(len(r['origin_outpoints'] or []) for r in rows)
+assert 'August–December 2026' in page and 'At least 1.00 BTC' in page and '2009–2013' in page and 'ghp_' not in page
 print(f'{len(rows)} spends match the combined HTML, CSV and JSON; all {len(sweeps["records"])} sweep records preserved')

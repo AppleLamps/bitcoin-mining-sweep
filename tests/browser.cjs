@@ -13,8 +13,10 @@ const total = Number(process.env.EXPECTED_ROWS || require('../docs/dormant-spend
    assert(reply.ok(),String(reply.status()));
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`overflow at ${width}px`);
    assert.equal(await p.locator('#rows tr:visible').count(),total);
-   await p.locator('#filter').fill('30692');
-   assert.equal(await p.locator('#rows tr:visible').count(),1);
+   await p.locator('#filter').fill('7978d946bef173f16c2ed9ed842b2be07b2420401a4011bc198240d19d8a3a00');
+   const matches = p.locator('#rows tr:visible');
+   assert.equal(await matches.count(),5);
+   assert.deepEqual(await matches.locator('td:nth-child(2)').allTextContents(),Array(5).fill('1.00'));
    await p.locator('#filter').fill('not-a-tx');
    assert.equal(await p.locator('#rows tr:visible').count(),0);
    await p.locator('#filter').clear();

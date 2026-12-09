@@ -10,7 +10,7 @@ if (filter && count) {
       row.hidden = !row.dataset.search.includes(query) || Boolean(group.value && row.dataset.group !== group.value);
       if (!row.hidden) n++;
     }
-    count.textContent = `${n} of ${rows.length} spends`;
+    count.textContent = `${n} of ${rows.length} records`;
   }
   filter.addEventListener('input', show);
   group.addEventListener('change', show);
