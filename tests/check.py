@@ -5,11 +5,12 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]/'docs'
 class Ledger(HTMLParser):
  def __init__(self):
-  super().__init__(); self.groups=[];self.tx_links=[]
+  super().__init__(); self.groups=[];self.tx_links=[];self.indices=[];self.amounts=[]
  def handle_starttag(self,tag,attrs):
   d=dict(attrs)
   if tag=='tr' and 'data-search' in d:
    self.groups.append(d['data-group']);self.tx_links.append(d['data-search'].split()[2])
+   self.indices.append(int(d['data-i']));self.amounts.append(int(d['data-amount']))
 def load(name):
  data=json.loads((root/f'{name}.json').read_text())
  with (root/f'{name}.csv').open(newline='') as f: export=list(csv.DictReader(f))
@@ -19,8 +20,9 @@ data,export=load('dormant-spends')
 page=(root/'index.html').read_text()
 p=Ledger();p.feed(page)
 rows=data['records']
-assert len(rows)==len(p.groups)==len(p.tx_links) and [r['txid'] for r in rows]==p.tx_links
-assert p.groups==[r['group'] for r in rows]
+assert '<option value="largest" selected>Most BTC</option>' in page
+assert p.indices==sorted(range(len(rows)),key=lambda i:-rows[i]['amount_sats'])
+assert [(rows[i]['txid'],rows[i]['group'],rows[i]['amount_sats']) for i in p.indices]==list(zip(p.tx_links,p.groups,p.amounts))
 assert all(r['amount_sats']==int(c['amount_sats']) for r,c in zip(rows,export))
 sweeps,_=load('sweeps')
 assert {r['txid'] for r in rows if r['group']=='Sweep cohort'}=={r['txid'] for r in sweeps['records']}

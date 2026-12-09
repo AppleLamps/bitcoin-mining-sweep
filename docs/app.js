@@ -1,6 +1,7 @@
 const filter = document.querySelector('#filter');
 const body = document.querySelector('#rows');
-const rows = Array.from(body.rows);
+// The page opens by amount; data-i keeps the original newest-first order.
+const rows = Array.from(body.rows).sort((a,b) => Number(a.dataset.i) - Number(b.dataset.i));
 const count = document.querySelector('#shown');
 const group = document.querySelector('#group');
 const sort = document.querySelector('#sort');
