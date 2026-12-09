@@ -3113,6 +3113,38 @@
       "history": "No intervening outgoing spend found for source"
     },
     {
+      "origin_height": 32133,
+      "origin_txid": "d1bcaefd2b8e8dcb33adce30ce518b1e3f008145dc32a95524385c1815fd7587",
+      "origin_vout": 0,
+      "origin_outpoints": [
+        "d1bcaefd2b8e8dcb33adce30ce518b1e3f008145dc32a95524385c1815fd7587:0"
+      ],
+      "source_script": "4104723aba95b8b7f00f1644c73ef7b32e7beb8d1a32e214cef47984c91240f085073696acfc1b55c4cd4d98c9ea6b3cd8c15894e967da99e8e5643c283b22be0447ac",
+      "source_address": "17WSviRk42u6vUbLg1xUixCQfC5t1zgjQX",
+      "amount_sats": 5000000000,
+      "spend_height": 978931,
+      "confirmed_utc": "2026-12-05T20:52:16+00:00",
+      "txid": "d5023ac37906ffccc4c980abe78502829f02310f38c48bcb865d90c4ffc72655",
+      "group": "History checked",
+      "history": "No intervening outgoing spend found for source"
+    },
+    {
+      "origin_height": 31305,
+      "origin_txid": "a80b65162136c33a4fadd6b28454f4188966fea90224b536be0f2e40d4c7b582",
+      "origin_vout": 0,
+      "origin_outpoints": [
+        "a80b65162136c33a4fadd6b28454f4188966fea90224b536be0f2e40d4c7b582:0"
+      ],
+      "source_script": "410435e0627adbb223e35444b8cf1bc8980c285281ce1dcb03fba83d64a0a1cfd75cb1eb1c52712ea2f98798db31f3b7281f227eae58ff9bec40bd0f16ce2ec8ea3dac",
+      "source_address": "1L85SkdcRjMuLYuiKKq5QPywxHUs4GertE",
+      "amount_sats": 5000000000,
+      "spend_height": 978931,
+      "confirmed_utc": "2026-12-05T20:52:16+00:00",
+      "txid": "acb907931de80d6b8ef7163f89ce310e196cf84df1e126787f5473f87a40a5c1",
+      "group": "History checked",
+      "history": "No intervening outgoing spend found for source"
+    },
+    {
       "origin_height": 33757,
       "origin_txid": "d684119260ddfa91db143ff8f56ea433671597c9a2f3c0b5e6fd6338a7660d3c",
       "origin_vout": 0,
