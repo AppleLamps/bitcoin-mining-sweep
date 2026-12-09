@@ -1,10 +1,12 @@
 """Build the public, self-contained Bitcoin spend ledger."""
 import csv
 from datetime import datetime, timezone
+from hashlib import sha256
 from html import escape as H
 import json
 from pathlib import Path
 import re
+import struct
 
 root = Path(__file__).resolve().parents[1]
 doc = root / 'docs'
@@ -14,10 +16,11 @@ scan = json.loads((root / 'scan-coverage.json').read_text())
 scan_time = scan['latest_timestamp'][:16].replace('T', ' ')
 assert scan['unique_blocks'] == scan['latest_block'] - scan['first_block'] + 1
 origin_index = json.loads((root / 'origin-block-times.json').read_text())
-chain_times = origin_index['blocks']
+funding_block_times = origin_index['blocks']
 origin_details = json.loads((root / 'ledger-origin-details.json').read_text())
 address_index = json.loads((root / 'address-activity.json').read_text())
-assert address_index['through_block'] <= scan['latest_block']
+address_headers = json.loads((root / 'address-block-headers.json').read_text())
+assert address_headers['through_block'] == address_index['through_block'] <= scan['latest_block']
 tx_pattern = re.compile('[0-9a-f]{64}')
 safe_address = re.compile('[A-Za-z0-9]{14,90}')
 explorer = 'https://mempool.space'
@@ -26,6 +29,31 @@ pages = 'https://applelamps.github.io/bitcoin-mining-sweep/'
 def utc(s):
     x = datetime.fromisoformat(s)
     return x.replace(tzinfo=timezone.utc) if x.tzinfo is None else x.astimezone(timezone.utc)
+
+def remember_block_time(index, height, when):
+    stamp = datetime.fromisoformat(when)
+    assert stamp.tzinfo is not None and stamp.microsecond == 0, (height, when)
+    normalized = stamp.astimezone(timezone.utc).isoformat(timespec='seconds')
+    assert index.setdefault(height, normalized) == normalized, (height, when, index[height])
+
+
+def canonical_block_times(spends):
+    times = {}
+    for height, when in funding_block_times.items():
+        remember_block_time(times, int(height), when)
+    for r in spends:
+        remember_block_time(times, r['spend_height'], r['confirmed_utc'])
+    for height, receipt in address_headers['blocks'].items():
+        raw = bytes.fromhex(receipt['header'])
+        digest = sha256(sha256(raw).digest()).digest()[::-1]
+        assert len(raw) == 80 and digest.hex() == receipt['hash'], height
+        timestamp, bits = struct.unpack_from('<II', raw, 68)
+        exponent, mantissa = bits >> 24, bits & 0x7fffff
+        assert exponent >= 3 and int.from_bytes(digest, 'big') <= mantissa << (8 * (exponent - 3)), height
+        when = datetime.fromtimestamp(timestamp, timezone.utc).isoformat(timespec='seconds')
+        remember_block_time(times, int(height), when)
+    return times
+
 
 def datetime_tag(s, short=False):
     return f'<time datetime="{H(s)}">{utc(s).strftime("%Y-%m-%d" if short else "%Y-%m-%d %H:%M:%S")}</time>'
@@ -48,6 +76,7 @@ wide += [{**r, 'group': 'History checked',
           'history': 'No intervening outgoing spend found for source'} for r in other + more]
 wide.sort(key=lambda r: (r['spend_height'], r['txid']), reverse=True)
 total = len(wide)
+chain_times = canonical_block_times(wide)
 for r in wide:
     key = f"{r['txid']}:{r.get('origin_txid') or r['origin_height']}:{r.get('origin_vout','')}"
     for field, value in origin_details.get(key, {}).items():
@@ -56,7 +85,7 @@ for r in wide:
             r[field] = value
         elif value is not None:
             assert r[field] == value, (key,field)
-    origin_utc = chain_times.get(str(r['origin_height']))
+    origin_utc = chain_times.get(r['origin_height'])
     r['origin_utc'] = origin_utc
     r['held_seconds'] = int((utc(r['confirmed_utc']) - utc(origin_utc)).total_seconds()) if origin_utc else None
     if r['held_seconds'] is not None:
@@ -64,11 +93,14 @@ for r in wide:
     assert r.get('origin_txid') is None or tx_pattern.fullmatch(r['origin_txid'])
     assert r.get('source_address') is None or safe_address.fullmatch(r['source_address'])
     activity = address_index['addresses'].get(r.get('source_address'))
-    if activity and activity['first'][0] <= r['origin_height'] <= r['spend_height'] <= activity['latest'][0]:
+    if activity and activity['first'][0] <= r['origin_height'] <= r['spend_height'] <= activity['latest'][0] <= address_index['through_block']:
         for edge in ('first','latest'):
-            height, date, txid = activity[edge]
+            height, txid = activity[edge]
             assert txid is None or tx_pattern.fullmatch(txid)
-            r.update({f'address_{edge}_block':height, f'address_{edge}_utc':date, f'address_{edge}_txid':txid})
+            # Use each endpoint's own block header, not the address index's timestamp.
+            assert height in chain_times, (r['source_address'], edge, height)
+            r.update({f'address_{edge}_block':height, f'address_{edge}_utc':chain_times[height],
+                      f'address_{edge}_txid':txid})
 outpoints = [o for r in wide for o in r.get('origin_outpoints') or []]
 assert len(outpoints) == len(set(outpoints))
 assert len({(r['txid'], r.get('origin_txid'), r.get('origin_vout'), r.get('source_address')) for r in wide}) == total
@@ -117,16 +149,16 @@ t = '\n'.join(row(i, r) for i, r in enumerate(wide))
 desc = f'Bitcoin spends of at least {minimum_btc} BTC after no outgoing spend since 2009–2013. See funding and spend dates, time held, and on-chain transaction details.'
 html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dormant Bitcoin Spends | Apple Lamps</title><meta name="description" content="{H(desc)}"><link rel="canonical" href="{pages}"><meta property="og:title" content="Dormant Bitcoin Spends"><meta property="og:description" content="{H(desc)}"><meta property="og:url" content="{pages}"><meta name="twitter:card" content="summary"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css?v=ledger-2"><script src="app.js?v=ledger-2" defer></script></head>
+<title>Dormant Bitcoin Spends | Apple Lamps</title><meta name="description" content="{H(desc)}"><link rel="canonical" href="{pages}"><meta property="og:title" content="Dormant Bitcoin Spends"><meta property="og:description" content="{H(desc)}"><meta property="og:url" content="{pages}"><meta name="twitter:card" content="summary"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css?v=ledger-2"><script src="app.js?v=ledger-3" defer></script></head>
 <body><header class="mast"><span class="eyebrow">Bitcoin / On-chain record</span><a href="https://x.com/lamps_apple">Apple Lamps</a></header><main>
 <section class="hero"><span class="stamp">Tracking window: January–December 2026 · UTC</span><h1>Dormant Bitcoin Spends</h1><p class="dek"><strong>At least {minimum_btc} BTC, with no outgoing spend since 2009–2013.</strong> Incoming deposits don’t break dormancy. Neither a mining reward nor a matching sweep pattern is required.</p><p class="hint">Block scan through {block_link(scan['latest_block'])} ({scan_time} UTC). This is a verified snapshot, not a live feed.</p></section>
 <div class="numbers"><div class="stat"><span class="big">{btc}</span><span class="units">BTC in listed inputs</span></div><div class="stat"><span class="big">{total:,}</span><span class="units">Source records</span></div><div class="stat"><span class="big">{tx_count:,}</span><span class="units">Spend transactions</span></div></div>
 <section class="panel" aria-labelledby="ledger"><h2 id="ledger">Dormant-spend ledger</h2>
 <dl class="ledger-range">{span(first, "First listed spend")}{span(cutoff, "Latest listed spend")}</dl>
-<p class="hint">Each row traces the oldest qualifying funding in a record to the spend that moved those old coins. These dates aren’t the first or last activity for the entire address. Amounts count qualifying inputs only. Exactly {minimum_btc} BTC qualifies.</p>
+<p class="hint">Each row traces the oldest qualifying funding in a record to the spend that moved those old coins. These dates aren’t the first or last activity for the entire address. Amounts count qualifying old inputs, not wallet balances. The minimum is {minimum_btc} BTC, with no upper limit.</p>
 <div class="controls"><label id="filter-label" for="filter" hidden>Search ledger</label><input id="filter" type="search" placeholder="Address, date, block, or txid" hidden><label class="visually-hidden" for="group">Verification group</label><select id="group" hidden><option value="">All groups</option><option>History checked</option><option>Sweep cohort</option></select><label class="visually-hidden" for="sort">Sort ledger</label><select id="sort" hidden><option value="newest">Newest spends</option><option value="oldest">Oldest spends</option><option value="held">Longest held</option><option value="largest">Most BTC</option></select><span id="shown" aria-live="polite">{total:,} records</span><a href="dormant-spends.csv" download>CSV</a><a href="dormant-spends.json">JSON</a></div>
 <table class="ledger"><thead><tr><th scope="col">First old funding</th><th scope="col">Recorded spend</th><th scope="col">BTC moved</th><th scope="col">Time held</th><th scope="col">Verification</th></tr></thead><tbody id="rows">{t}</tbody></table></section>
-<section class="panel methods"><h2>How we classify spends</h2><details><summary>Dormancy checks</summary><p>For the {len(other)+len(more):,} history-checked records, earlier outgoing spends in 2014 or later disqualify a source. Older outgoing transactions and incoming deposits can still exist. The {n} sweep-cohort records establish the first spend of the original 50 BTC output, not complete address history.</p><p>Time held is the interval from the oldest qualifying input’s block timestamp to the spending block’s timestamp. Read it as the age of that input, not the length of total address inactivity. The funding dates come from the <a href="{origin_index['source_url']}">public Bitcoin block data</a>.</p></details>
+<section class="panel methods"><h2>How we classify spends</h2><details><summary>Dormancy checks</summary><p>For the {len(other)+len(more):,} history-checked records, earlier outgoing spends in 2014 or later disqualify a source. Older outgoing transactions and incoming deposits can still exist. The {n} sweep-cohort records establish the first spend of the original 50 BTC output, not complete address history.</p><p>Time held is the interval from the oldest qualifying input’s block timestamp to the spending block’s timestamp. Read it as the age of that input, not the length of total address inactivity. Dates in the ledger and address history use the timestamp in each confirmed block’s header. The funding dates come from the <a href="{origin_index['source_url']}">public Bitcoin block data</a>.</p></details>
 <details><summary>Archived sweep cohort: {n} records</summary><p>Those spends shared a transaction format and co-spent both the 546-sat and 548-sat deposits associated with each mining key. The original sweep is archived here for reference. A pattern match does not identify an owner.</p><p><a href="sweeps.csv" download>Sweep-only CSV</a> · <a href="sweeps.json">Sweep-only JSON</a></p></details></section>
 <dialog id="record-dialog" aria-labelledby="record-title"><div class="dialog-head"><h2 id="record-title">Transaction details</h2><form method="dialog"><button type="submit">Close</button></form></div><div id="record-body" aria-live="polite"></div></dialog>
 </main><footer>Maintained by <a href="https://x.com/lamps_apple">Apple Lamps</a> · Last verified snapshot, not a live feed.</footer></body></html>"""
@@ -147,7 +179,8 @@ meta = {'cutoff':cutoff['spend_height'],'cutoff_utc':cutoff['confirmed_utc'],
         'latest_listed_txids':sorted({r['txid'] for r in wide if r['spend_height']==cutoff['spend_height']}),
         'first_listed_block':first['spend_height'],'first_listed_utc':first['confirmed_utc'],
         'first_listed_txids':sorted({r['txid'] for r in wide if r['spend_height']==first['spend_height']}),
-        'minimum_sats_inclusive':minimum_sats,'minimum_sats_exclusive':minimum_sats-1,'block_scan':scan,
+        'minimum_sats_inclusive':minimum_sats,'minimum_sats_exclusive':minimum_sats-1,
+        'maximum_sats_inclusive':None,'block_scan':scan,
         'window_start':'2026-01-01','window_end':'2026-12-31','coverage':'partial',
         'address_activity_through_block':address_index['through_block']}
 # Keep the download readable and avoid repeating indentation for large input lists.

@@ -52,5 +52,14 @@ function findText(node){
   assert.match(text,/See full address history/);
   await body.events.click({target:{closest:()=>trigger}});
   assert.equal(fetches,1);
+  filter.value='1DvQC1MsFHTYR3Mw8c9fz7pje2M6gdZmVK';
+  filter.events.input();
+  const july=all.filter(x=>!x.hidden);
+  assert.equal(july.length,1);
+  await body.events.click({target:{closest:()=>({closest:()=>july[0]})}});
+  const corrected=findText(detail);
+  assert.match(corrected,/Recorded spend\s+2026-07-17 00:53:26 UTC/);
+  assert.match(corrected,/Latest address activity in snapshot\s+2026-07-17 00:53:26 UTC/);
+  assert.doesNotMatch(corrected,/2026-07-16 23:36:49/);
   console.log('Address search, spend ordering, and lazy transaction details pass.');
 })().catch(e=>{console.error(e);process.exitCode=1});

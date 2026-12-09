@@ -26,6 +26,10 @@ sweeps,_=load('sweeps')
 assert {r['txid'] for r in rows if r['group']=='Sweep cohort'}=={r['txid'] for r in sweeps['records']}
 assert len(rows)>=190 and p.groups.count('History checked')>=6
 assert data['minimum_sats_inclusive']==100_000_000
+assert data['maximum_sats_inclusive'] is None
+assert 'with no upper limit' in page
+largest='34eaa4c664e1cbfbfa89fc2a6d4a342a1a11496f496cb2347f98d74fd414a524'
+assert any(r['txid']==largest and r['amount_sats']==210_000_000_000 for r in rows)
 assert data['minimum_sats_exclusive']==data['minimum_sats_inclusive']-1
 assert all(r['amount_sats']>=data['minimum_sats_inclusive'] for r in rows)
 one_btc='7978d946bef173f16c2ed9ed842b2be07b2420401a4011bc198240d19d8a3a00'
@@ -61,3 +65,33 @@ for r,c in zip(rows,export):
 assert dated>=2156
 assert all(r['origin_txid'] and r['origin_outpoints'] and r['source_address'] for r in rows if r['group']=='Sweep cohort')
 print(f'{dated} dated origins; both endpoints and exact holding intervals verified')
+
+# All views use the same canonical header time for a given block height.
+clocks={}
+addresses=set()
+for r,c in zip(rows,export):
+ for h,when in ((r['origin_height'],r['origin_utc']), (r['spend_height'],r['confirmed_utc']),
+                (r['address_first_block'],r['address_first_utc']),
+                (r['address_latest_block'],r['address_latest_utc'])):
+  if h is None or when is None:
+   continue
+  stamp=t(when)
+  assert stamp.tzinfo is not None
+  assert clocks.setdefault(h,stamp)==stamp, (h,when,clocks[h])
+ for side in ('first','latest'):
+  for part in ('block','utc','txid'):
+   field=f'address_{side}_{part}'
+   assert ('' if r[field] is None else str(r[field]))==c[field],field
+ if r['address_latest_block'] is not None:
+  addresses.add(r['source_address'])
+  assert r['address_first_block']<=r['origin_height']<=r['spend_height']<=r['address_latest_block']<=data['address_activity_through_block']
+
+# Regression: the old address timestamp previously moved this same tx across midnight.
+midnight=next(r for r in rows if r['txid']=='52ea054bf29fb6370d1a25e776ae17cfe1a8cec8e93136bec9782aca007df715')
+assert midnight['address_latest_txid']==midnight['txid']
+assert midnight['address_latest_utc']==midnight['confirmed_utc']=='2026-07-17T00:53:26+00:00'
+later=next(r for r in rows if r['source_address']=='1NB3ZXxs3vfq1hRhuSAZ3zPdQNrXBQB6ZX')
+assert later['address_latest_txid']=='aa4cc0e99d2f9c4f1591a8f4b53b78309330c96e7181d129b1d8ff44f25ff413'
+assert later['address_latest_block']==979242>later['spend_height']
+assert t(later['address_latest_utc'])>t(later['confirmed_utc'])
+print(f'Block-header timestamps agree across the ledger and {len(addresses)} address histories')
