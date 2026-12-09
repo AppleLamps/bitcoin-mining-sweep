@@ -1,68 +1,161 @@
-"""Build the public, self-contained ledger."""
+"""Build the public, self-contained Bitcoin spend ledger."""
 import csv
+from datetime import datetime, timezone
 from html import escape as H
 import json
 from pathlib import Path
 import re
 
-root=Path(__file__).resolve().parents[1]
-doc=root/'docs'
-minimum_sats=100_000_000
-minimum_btc=f"{minimum_sats / 100_000_000:.2f}"
-scan=json.loads((root/'scan-coverage.json').read_text())
-scan_time=scan['latest_timestamp'][:16].replace('T',' ')
-assert scan['unique_blocks']==scan['latest_block']-scan['first_block']+1
-v=json.loads((root/'data.json').read_text())
-rows=v['records']
-assert rows and len({r['txid'] for r in rows})==len(rows)==len({r['origin_height'] for r in rows})
-assert all(re.fullmatch('[0-9a-f]{64}',r['txid']) and 0<r['origin_height']<r['spend_height']<=v['cutoff'] and r['destination_sats']>0 and r['status'] in ('Unspent','Spent','Unverified') for r in rows)
-rows.sort(key=lambda r:(r['spend_height'],r['txid']),reverse=True)
-n=len(rows)
-other=json.loads((root/'separate.json').read_text())
-more=json.loads((root/'verified-additions.json').read_text())
-for r in other+more:
-    assert re.fullmatch('[0-9a-f]{64}',r['origin_txid'])
-    assert 0<r['origin_height']<r['spend_height']
-    assert isinstance(r['amount_sats'],int) and r['amount_sats']>=minimum_sats
-wide=[{**r,'amount_sats':5_000_000_000,'group':'Sweep cohort','history':'First spend of original output'} for r in rows]
-wide += [{**r,'group':'History checked','history':'No intervening outgoing spend found for source'} for r in other+more]
-wide.sort(key=lambda r:(r['spend_height'],r['txid']),reverse=True)
-total=len(wide)
-outpoints=[o for r in wide for o in r.get('origin_outpoints') or []]
-assert len(outpoints)==len(set(outpoints))
-assert total==len({(r['txid'],r.get('origin_txid'),r.get('origin_vout'),r.get('source_address')) for r in wide})
-btc=f"{sum(r['amount_sats'] for r in wide)/100_000_000:,.2f}"
-cutoff=max(wide,key=lambda r:r['spend_height'])
-months=sorted({r['confirmed_utc'][:7] for r in wide})
-def row(r):
-    tx=r['txid']; origin=r['origin_height']; height=r['spend_height']; group=r['group']
-    amount=f"{r['amount_sats']/100_000_000:,.2f}"
-    ref=f"https://mempool.space/tx/{r['origin_txid']}" if r.get('origin_txid') else f"https://mempool.space/block/{origin}"
-    return f'<tr data-search="{origin} {height} {tx} {group.lower()} {r["confirmed_utc"][:10]}" data-group="{group}"><td><a href="{ref}">{origin:,}</a></td><td>{amount}</td><td><a class="hash" href="https://mempool.space/tx/{tx}" aria-label="Spend transaction {tx} at block {height:,}">{tx[:9]}…</a><br><small>{height:,} · {r["confirmed_utc"][:10]}</small></td><td>{group}</td></tr>'
-t=''.join(map(row,wide))
-desc=f'Bitcoin spends of at least {minimum_btc} BTC after no outgoing spend since 2009–2013. Follow confirmed transactions from the January–December 2026 tracking window.'
-pages='https://applelamps.github.io/bitcoin-mining-sweep/'
-html=f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dormant Bitcoin Spends | Apple Lamps</title><meta name="description" content="{H(desc)}"><link rel="canonical" href="{pages}"><meta property="og:title" content="Dormant Bitcoin Spends"><meta property="og:description" content="{H(desc)}"><meta property="og:url" content="{pages}"><meta name="twitter:card" content="summary"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head>
-<body><header class="mast"><span class="eyebrow">Bitcoin / On-chain record</span><a href="https://x.com/lamps_apple">Apple Lamps</a></header><main>
-<section class="hero"><span class="stamp">Tracking window: January–December 2026 · UTC</span><h1>Dormant Bitcoin Spends</h1><p class="dek"><strong>At least {minimum_btc} BTC, with no outgoing spend since 2009–2013.</strong> Incoming deposits don’t break dormancy. Neither a mining reward nor a matching sweep pattern is required.</p><p class="hint">Latest listed spend: <a href="https://mempool.space/block/{cutoff['spend_height']}">block {cutoff['spend_height']:,}</a>. Block scan through <a href="https://mempool.space/block/{scan['latest_block']}">block {scan['latest_block']:,}</a> ({scan_time} UTC). This is a verified snapshot, not a live feed.</p></section>
-<div class="numbers"><div class="stat"><span class="big">{btc}</span><span class="units">BTC in listed inputs</span></div><div class="stat"><span class="big">{total}</span><span class="units">Source records</span></div><div class="stat"><span class="big">{len(months)}</span><span class="units">Months represented</span></div></div>
-<section class="panel" aria-labelledby="ledger"><h2 id="ledger">Dormant-spend ledger</h2><p class="hint">Newest spend block first. Each row counts qualifying old inputs from one source in a spending transaction, not the destination amount. Exactly {minimum_btc} BTC qualifies.</p>
-<div class="controls"><label id="filter-label" for="filter" hidden>Filter the ledger</label><input id="filter" type="search" placeholder="Block, date or txid" hidden><select id="group" aria-label="Filter by group" hidden><option value="">All groups</option><option>History checked</option><option>Sweep cohort</option></select><span id="shown" aria-live="polite">{total} records</span><a href="dormant-spends.csv" download>CSV</a><a href="dormant-spends.json">JSON</a></div>
-<table class="ledger"><thead><tr><th scope="col">Origin block</th><th scope="col">BTC</th><th scope="col">Spend tx / block</th><th scope="col">Group</th></tr></thead><tbody id="rows">{t}</tbody></table></section>
-<section class="panel methods"><h2>How we classify spends</h2><details><summary>Dormancy checks</summary><p>For the {len(other)+len(more)} history-checked records, the source scripts (and applicable addresses derived from the same mining keys) showed no outgoing spend between the 2009–2013 period and the listed transfer. The original {n} sweep-cohort records establish a first spend of the old output; full address-history verification is separate.</p></details>
-<details><summary>Archived sweep cohort: {n} records</summary><p>Those spends shared a transaction format and co-spent both the 546-sat and 548-sat deposits associated with each mining key. The original sweep is archived here for reference. A pattern match does not identify an owner.</p><p><a href="sweeps.csv" download>Sweep-only CSV</a> · <a href="sweeps.json">Sweep-only JSON</a></p></details></section>
-</main><footer>Maintained by <a href="https://x.com/lamps_apple">Apple Lamps</a> · Last verified snapshot, not a live feed.</footer></body></html>"""
-(doc/'index.html').write_text(html,encoding='utf-8')
-(doc/'sweeps.json').write_text(json.dumps(v,indent=2)+'\n')
-with (doc/'sweeps.csv').open('w',newline='') as f:
-    w=csv.DictWriter(f,lineterminator=chr(10),fieldnames=['origin_height','spend_height','confirmed_utc','txid','destination_sats','status'])
-    w.writeheader();w.writerows(rows)
+root = Path(__file__).resolve().parents[1]
+doc = root / 'docs'
+minimum_sats = 100_000_000
+minimum_btc = '1.00'
+scan = json.loads((root / 'scan-coverage.json').read_text())
+scan_time = scan['latest_timestamp'][:16].replace('T', ' ')
+assert scan['unique_blocks'] == scan['latest_block'] - scan['first_block'] + 1
+origin_index = json.loads((root / 'origin-block-times.json').read_text())
+chain_times = origin_index['blocks']
+origin_details = json.loads((root / 'ledger-origin-details.json').read_text())
+address_index = json.loads((root / 'address-activity.json').read_text())
+assert address_index['through_block'] <= scan['latest_block']
+tx_pattern = re.compile('[0-9a-f]{64}')
+safe_address = re.compile('[A-Za-z0-9]{14,90}')
+explorer = 'https://mempool.space'
+pages = 'https://applelamps.github.io/bitcoin-mining-sweep/'
 
-fields=['origin_height','origin_txid','origin_vout','origin_outpoints','source_script','source_address','amount_sats','spend_height','confirmed_utc','txid','group','history']
-export=[{field:r.get(field) for field in fields} for r in wide]
-(doc/'dormant-spends.json').write_text(json.dumps({'cutoff':cutoff['spend_height'],'cutoff_utc':cutoff['confirmed_utc'],'latest_listed_block':cutoff['spend_height'],'latest_listed_utc':cutoff['confirmed_utc'],'minimum_sats_inclusive':minimum_sats,'minimum_sats_exclusive':minimum_sats-1,'block_scan':scan,'window_start':'2026-01-01','window_end':'2026-12-31','coverage':'partial','records':export},indent=2)+'\n')
-with (doc/'dormant-spends.csv').open('w',newline='') as f:
-    w=csv.DictWriter(f,lineterminator=chr(10),fieldnames=fields)
-    w.writeheader();w.writerows({**r,'origin_outpoints':';'.join(r['origin_outpoints'] or [])} for r in export)
+def utc(s):
+    x = datetime.fromisoformat(s)
+    return x.replace(tzinfo=timezone.utc) if x.tzinfo is None else x.astimezone(timezone.utc)
+
+def datetime_tag(s, short=False):
+    return f'<time datetime="{H(s)}">{utc(s).strftime("%Y-%m-%d" if short else "%Y-%m-%d %H:%M:%S")}</time>'
+
+v = json.loads((root / 'data.json').read_text())
+rows = v['records']
+assert rows and len({r['txid'] for r in rows}) == len(rows) == len({r['origin_height'] for r in rows})
+assert all(tx_pattern.fullmatch(r['txid']) and 0 < r['origin_height'] < r['spend_height'] <= v['cutoff']
+           and r['destination_sats'] > 0 and r['status'] in ('Unspent','Spent','Unverified') for r in rows)
+rows.sort(key=lambda r: (r['spend_height'], r['txid']), reverse=True)
+n = len(rows)
+other = json.loads((root / 'separate.json').read_text())
+more = json.loads((root / 'verified-additions.json').read_text())
+for r in other + more:
+    assert tx_pattern.fullmatch(r['origin_txid']) and 0 < r['origin_height'] < r['spend_height']
+    assert isinstance(r['amount_sats'], int) and r['amount_sats'] >= minimum_sats
+wide = [{**r, 'amount_sats': 5_000_000_000, 'group': 'Sweep cohort',
+         'history': 'First spend of original output'} for r in rows]
+wide += [{**r, 'group': 'History checked',
+          'history': 'No intervening outgoing spend found for source'} for r in other + more]
+wide.sort(key=lambda r: (r['spend_height'], r['txid']), reverse=True)
+total = len(wide)
+for r in wide:
+    key = f"{r['txid']}:{r.get('origin_txid') or r['origin_height']}:{r.get('origin_vout','')}"
+    for field, value in origin_details.get(key, {}).items():
+        assert field in {'origin_txid','origin_vout','source_address','source_script','origin_outpoints'}
+        if r.get(field) is None and value is not None:
+            r[field] = value
+        elif value is not None:
+            assert r[field] == value, (key,field)
+    origin_utc = chain_times.get(str(r['origin_height']))
+    r['origin_utc'] = origin_utc
+    r['held_seconds'] = int((utc(r['confirmed_utc']) - utc(origin_utc)).total_seconds()) if origin_utc else None
+    if r['held_seconds'] is not None:
+        assert r['held_seconds'] > 0
+    assert r.get('origin_txid') is None or tx_pattern.fullmatch(r['origin_txid'])
+    assert r.get('source_address') is None or safe_address.fullmatch(r['source_address'])
+    activity = address_index['addresses'].get(r.get('source_address'))
+    if activity and activity['first'][0] <= r['origin_height'] <= r['spend_height'] <= activity['latest'][0]:
+        for edge in ('first','latest'):
+            height, date, txid = activity[edge]
+            assert txid is None or tx_pattern.fullmatch(txid)
+            r.update({f'address_{edge}_block':height, f'address_{edge}_utc':date, f'address_{edge}_txid':txid})
+outpoints = [o for r in wide for o in r.get('origin_outpoints') or []]
+assert len(outpoints) == len(set(outpoints))
+assert len({(r['txid'], r.get('origin_txid'), r.get('origin_vout'), r.get('source_address')) for r in wide}) == total
+assert all(re.fullmatch('[0-9a-f]{64}:\\d+', p) for p in outpoints)
+btc = f"{sum(r['amount_sats'] for r in wide) / 100_000_000:,.2f}"
+first, cutoff = wide[-1], wide[0]
+months = sorted({r['confirmed_utc'][:7] for r in wide})
+tx_count = len({r['txid'] for r in wide})
+
+def block_link(height):
+    return f'<a href="{explorer}/block/{height}">{height:,}</a>'
+
+def span(r, label):
+    batch = {x['txid'] for x in wide if x['spend_height'] == r['spend_height']}
+    when = datetime_tag(r["confirmed_utc"]) + ' UTC'
+    if len(batch) == 1:
+        ref = f'<a href="{explorer}/tx/{r["txid"]}">Transaction</a> · Block {block_link(r["spend_height"])}'
+    else:
+        ref = f'{len(batch):,} listed transactions in block {block_link(r["spend_height"])}'
+    return f'<div><dt>{label}</dt><dd>{when}</dd><dd>{ref}</dd></div>'
+
+def row(i, r):
+    tx = r['txid']; origin = r['origin_height']; height = r['spend_height']; group = r['group']
+    source = r.get('source_address')
+    ot = r.get('origin_txid')
+    spend = r['confirmed_utc']
+    start = r['origin_utc']
+    age = r['held_seconds']
+    amount = f"{r['amount_sats']/100_000_000:,.2f}"
+    out = r.get('origin_outpoints') or []
+    extra = f'<small>{len(out):,} old inputs</small>' if len(out)>1 else ''
+    initial = f'<a href="{explorer}/tx/{ot}" title="Funding transaction {ot}">Block {origin:,}</a>' if ot else f'Block {block_link(origin)}'
+    linked_src = f' · <a class="hash" href="{explorer}/address/{source}" title="{source}">{source[:10]}…</a>' if source else ''
+    age_label = f'{age/(365.2425*86400):.1f} years' if age is not None else 'Not dated'
+    dates = ' '.join([start[:10] if start else '', spend[:10]])
+    search = H(f'{origin} {height} {tx} {group.lower()} {dates} {ot or ""} {source or ""}'.lower())
+    return (f'<tr data-i="{i}" data-search="{search}" data-group="{group}" data-amount="{r["amount_sats"]}" data-held="{age if age is not None else -1}">'
+            f'<td data-label="First old funding">{datetime_tag(start, True) if start else "Date not indexed"}'
+            f'<small>{initial}</small></td>'
+            f'<td data-label="Recorded spend">{datetime_tag(spend, True)}'
+            f'<small><a class="hash" href="{explorer}/tx/{tx}" title="Spend transaction {tx}">{tx[:10]}…</a> · {height:,}</small></td>'
+            f'<td data-label="BTC">{amount}{extra}</td><td data-label="Time held">{age_label}</td>'
+            f'<td data-label="Verification">{group}<small><button type="button" class="record-trigger" hidden>View details</button>{linked_src}</small></td></tr>')
+
+t = '\n'.join(row(i, r) for i, r in enumerate(wide))
+desc = f'Bitcoin spends of at least {minimum_btc} BTC after no outgoing spend since 2009–2013. See funding and spend dates, time held, and on-chain transaction details.'
+html = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dormant Bitcoin Spends | Apple Lamps</title><meta name="description" content="{H(desc)}"><link rel="canonical" href="{pages}"><meta property="og:title" content="Dormant Bitcoin Spends"><meta property="og:description" content="{H(desc)}"><meta property="og:url" content="{pages}"><meta name="twitter:card" content="summary"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css?v=ledger-2"><script src="app.js?v=ledger-2" defer></script></head>
+<body><header class="mast"><span class="eyebrow">Bitcoin / On-chain record</span><a href="https://x.com/lamps_apple">Apple Lamps</a></header><main>
+<section class="hero"><span class="stamp">Tracking window: January–December 2026 · UTC</span><h1>Dormant Bitcoin Spends</h1><p class="dek"><strong>At least {minimum_btc} BTC, with no outgoing spend since 2009–2013.</strong> Incoming deposits don’t break dormancy. Neither a mining reward nor a matching sweep pattern is required.</p><p class="hint">Block scan through {block_link(scan['latest_block'])} ({scan_time} UTC). This is a verified snapshot, not a live feed.</p></section>
+<div class="numbers"><div class="stat"><span class="big">{btc}</span><span class="units">BTC in listed inputs</span></div><div class="stat"><span class="big">{total:,}</span><span class="units">Source records</span></div><div class="stat"><span class="big">{tx_count:,}</span><span class="units">Spend transactions</span></div></div>
+<section class="panel" aria-labelledby="ledger"><h2 id="ledger">Dormant-spend ledger</h2>
+<dl class="ledger-range">{span(first, "First listed spend")}{span(cutoff, "Latest listed spend")}</dl>
+<p class="hint">Each row traces the oldest qualifying funding in a record to the spend that moved those old coins. These dates aren’t the first or last activity for the entire address. Amounts count qualifying inputs only. Exactly {minimum_btc} BTC qualifies.</p>
+<div class="controls"><label id="filter-label" for="filter" hidden>Search ledger</label><input id="filter" type="search" placeholder="Address, date, block, or txid" hidden><label class="visually-hidden" for="group">Verification group</label><select id="group" hidden><option value="">All groups</option><option>History checked</option><option>Sweep cohort</option></select><label class="visually-hidden" for="sort">Sort ledger</label><select id="sort" hidden><option value="newest">Newest spends</option><option value="oldest">Oldest spends</option><option value="held">Longest held</option><option value="largest">Most BTC</option></select><span id="shown" aria-live="polite">{total:,} records</span><a href="dormant-spends.csv" download>CSV</a><a href="dormant-spends.json">JSON</a></div>
+<table class="ledger"><thead><tr><th scope="col">First old funding</th><th scope="col">Recorded spend</th><th scope="col">BTC moved</th><th scope="col">Time held</th><th scope="col">Verification</th></tr></thead><tbody id="rows">{t}</tbody></table></section>
+<section class="panel methods"><h2>How we classify spends</h2><details><summary>Dormancy checks</summary><p>For the {len(other)+len(more):,} history-checked records, earlier outgoing spends in 2014 or later disqualify a source. Older outgoing transactions and incoming deposits can still exist. The {n} sweep-cohort records establish the first spend of the original 50 BTC output, not complete address history.</p><p>Time held is the interval from the oldest qualifying input’s block timestamp to the spending block’s timestamp. Read it as the age of that input, not the length of total address inactivity. The funding dates come from the <a href="{origin_index['source_url']}">public Bitcoin block data</a>.</p></details>
+<details><summary>Archived sweep cohort: {n} records</summary><p>Those spends shared a transaction format and co-spent both the 546-sat and 548-sat deposits associated with each mining key. The original sweep is archived here for reference. A pattern match does not identify an owner.</p><p><a href="sweeps.csv" download>Sweep-only CSV</a> · <a href="sweeps.json">Sweep-only JSON</a></p></details></section>
+<dialog id="record-dialog" aria-labelledby="record-title"><div class="dialog-head"><h2 id="record-title">Transaction details</h2><form method="dialog"><button type="submit">Close</button></form></div><div id="record-body" aria-live="polite"></div></dialog>
+</main><footer>Maintained by <a href="https://x.com/lamps_apple">Apple Lamps</a> · Last verified snapshot, not a live feed.</footer></body></html>"""
+(doc / 'index.html').write_text(html, encoding='utf-8')
+(doc / 'sweeps.json').write_text(json.dumps(v, indent=2) + '\n')
+with (doc / 'sweeps.csv').open('w', newline='') as f:
+    w = csv.DictWriter(f, lineterminator='\n', fieldnames=['origin_height','spend_height','confirmed_utc','txid','destination_sats','status'])
+    w.writeheader()
+    w.writerows(rows)
+
+fields = ['origin_height','origin_txid','origin_vout','origin_outpoints','source_script','source_address',
+          'amount_sats','spend_height','confirmed_utc','txid','group','history','origin_utc','held_seconds',
+          'address_first_block','address_first_utc','address_first_txid',
+          'address_latest_block','address_latest_utc','address_latest_txid']
+export = [{field: r.get(field) for field in fields} for r in wide]
+meta = {'cutoff':cutoff['spend_height'],'cutoff_utc':cutoff['confirmed_utc'],
+        'latest_listed_block':cutoff['spend_height'],'latest_listed_utc':cutoff['confirmed_utc'],
+        'latest_listed_txids':sorted({r['txid'] for r in wide if r['spend_height']==cutoff['spend_height']}),
+        'first_listed_block':first['spend_height'],'first_listed_utc':first['confirmed_utc'],
+        'first_listed_txids':sorted({r['txid'] for r in wide if r['spend_height']==first['spend_height']}),
+        'minimum_sats_inclusive':minimum_sats,'minimum_sats_exclusive':minimum_sats-1,'block_scan':scan,
+        'window_start':'2026-01-01','window_end':'2026-12-31','coverage':'partial',
+        'address_activity_through_block':address_index['through_block']}
+# Keep the download readable and avoid repeating indentation for large input lists.
+with (doc / 'dormant-spends.json').open('w') as f:
+    f.write(json.dumps(meta, indent=2)[:-2] + ',\n  "records": [\n')
+    f.write(',\n'.join('    ' + json.dumps(r, separators=(',',':')) for r in export))
+    f.write('\n  ]\n}\n')
+with (doc / 'dormant-spends.csv').open('w', newline='') as f:
+    w = csv.DictWriter(f, lineterminator='\n', fieldnames=fields)
+    w.writeheader()
+    w.writerows({**r, 'origin_outpoints': ';'.join(r['origin_outpoints'] or [])} for r in export)

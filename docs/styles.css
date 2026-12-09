@@ -3,3 +3,43 @@
 @media(max-width:620px){main,header,footer{width:calc(100% - 1.6rem)}.hero{padding-top:1.5rem}.mast{font-size:.75rem}.numbers{grid-template-columns:1.25fr .9fr .85fr}.stat{padding:.7rem .42rem}.units{font-size:.61rem;letter-spacing:.025em}.big{font-size:clamp(1.6rem,8vw,3.1rem)}.controls{display:grid;grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1;grid-row:2;min-width:0;width:100%}.controls span{margin-left:0}.ledger td,.ledger th{padding:.52rem .2rem;font-size:.74rem}.hash{font-size:.72rem}.ledger th{font-size:.62rem}.ledger td:last-child{white-space:normal}}
 .delta{display:inline-block;margin:.85rem 0 0;padding:.35rem .65rem;border-left:3px solid var(--accent);background:var(--light);font-size:.9rem;color:var(--ink)}
 .controls select{font:inherit;background:#fff9eb;color:var(--ink);border:1px solid var(--border);padding:.5rem;max-width:100%}.methods details+details{margin-top:.65rem}.ledger small{color:var(--sub)}
+
+/* Chronology and on-chain records */
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ledger-range{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--border);margin:1rem 0}
+.ledger-range>div{padding:.75rem .85rem}
+.ledger-range>div+div{border-left:1px solid var(--border)}
+.ledger-range dt{font-weight:650}
+.ledger-range dd{margin:0;font-variant-numeric:tabular-nums}
+.ledger-range dd:last-child{font-size:.875rem}
+.ledger td{vertical-align:top}
+.ledger td small{display:block;line-height:1.45;margin-top:.14rem;font-size:.82rem}
+.ledger td:nth-child(3){font-weight:650}
+.ledger td:nth-child(3) small{font-weight:400}
+.record-trigger,dialog button{font:inherit;color:var(--accent);cursor:pointer}
+.record-trigger{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:.2em}
+dialog{width:min(42rem,calc(100% - 1.6rem));max-height:calc(100% - 1.6rem);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:clamp(.75rem,3vw,1.6rem)}
+dialog::backdrop{background:#211f1877}
+.dialog-head{display:flex;align-items:start;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--border);padding-bottom:.55rem}
+.dialog-head h2{margin:0}
+dialog button{background:#fff9eb;border:1px solid var(--border);padding:.3rem .65rem}
+.record-detail{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,2.5fr);gap:.55rem .85rem}
+.record-detail dt{font-weight:650}
+.record-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.outpoint-list{padding-left:1.3rem;max-height:14rem;overflow:auto;overflow-wrap:anywhere}
+dialog summary{cursor:pointer;font-weight:650}
+@media(max-width:660px){
+  .ledger-range>div{padding:.55rem .45rem}
+  .ledger-range dt,.ledger-range dd{font-size:.86rem}
+  .ledger-range dd:last-child{font-size:.8rem}
+  .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls select{width:100%;min-width:0}
+  .ledger,.ledger tbody{display:block}
+  .ledger thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ledger tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem .55rem;padding:.7rem .5rem;border-bottom:1px solid var(--border)}
+  .ledger td{display:block;border:0;padding:0;font-size:.875rem;min-width:0;overflow-wrap:anywhere}
+  .ledger td::before{content:attr(data-label);display:block;font-weight:650;font-size:.78rem;color:var(--sub)}
+  .ledger td:last-child{grid-column:1/-1}
+  .ledger td:last-child small{display:inline;margin-left:.5rem}
+}

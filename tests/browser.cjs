@@ -16,7 +16,7 @@ const total = Number(process.env.EXPECTED_ROWS || require('../docs/dormant-spend
    await p.locator('#filter').fill('7978d946bef173f16c2ed9ed842b2be07b2420401a4011bc198240d19d8a3a00');
    const matches = p.locator('#rows tr:visible');
    assert.equal(await matches.count(),5);
-   assert.deepEqual(await matches.locator('td:nth-child(2)').allTextContents(),Array(5).fill('1.00'));
+   assert.deepEqual(await matches.locator('td:nth-child(3)').allTextContents(),Array(5).fill('1.00'));
    await p.locator('#filter').fill('not-a-tx');
    assert.equal(await p.locator('#rows tr:visible').count(),0);
    await p.locator('#filter').clear();
@@ -24,6 +24,19 @@ const total = Number(process.env.EXPECTED_ROWS || require('../docs/dormant-spend
    await p.locator('#group').selectOption('History checked');
    assert.equal(await p.locator('#rows tr:visible').count(),total-archived);
    await p.locator('#group').selectOption('');
+   await p.locator('#filter').fill('14CHCPRN17pAsioJesZ5dCFn7SFaHS2ZqJ');
+   assert.equal(await p.locator('#rows tr:visible').count(),1);
+   await p.locator('#rows tr:visible button').click();
+   await p.getByRole('link',{name:'See full address history'}).waitFor({state:'visible'});
+   assert.match(await p.locator('#record-body').innerText(),/2026-01-01 01:55:25 UTC/);
+   assert.match(await p.locator('#record-body').innerText(),/5f9ec0bc7a4211c75c0a1c9aef3ea43eeb1a85114afa3fd9eb9edabbe781c1e5/);
+   await p.getByRole('button',{name:'Close',exact:true}).click();
+   assert.equal(await p.locator('#record-dialog').isVisible(),false);
+   await p.locator('#filter').clear();
+   await p.locator('#sort').selectOption('oldest');
+   assert.match(await p.locator('#rows tr').first().innerText(),/2026-01-01/);
+   await p.locator('#sort').selectOption('newest');
+   assert.match(await p.locator('#rows tr').first().innerText(),/2026-12-09/);
    await p.locator('summary').first().click();
    assert.equal(await p.locator('details[open]').count(),1);
    await p.close();

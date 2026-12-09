@@ -1,4 +1,5 @@
 import csv,json
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]/'docs'
@@ -37,3 +38,26 @@ assert all(';'.join(r['origin_outpoints'] or [])==c['origin_outpoints'] for r,c 
 assert len({o for r in rows for o in r['origin_outpoints'] or []})==sum(len(r['origin_outpoints'] or []) for r in rows)
 assert 'January–December 2026' in page and 'At least 1.00 BTC' in page and '2009–2013' in page and 'ghp_' not in page
 print(f'{len(rows)} spends match the combined HTML, CSV and JSON; all {len(sweeps["records"])} sweep records preserved')
+
+assert len(rows)>=2156
+assert data['first_listed_block']==min(r['spend_height'] for r in rows)
+assert data['latest_listed_block']==max(r['spend_height'] for r in rows)
+for side in ('first','latest'):
+ endpoint=[r for r in rows if r['spend_height']==data[f'{side}_listed_block']]
+ assert {r['confirmed_utc'] for r in endpoint}=={data[f'{side}_listed_utc']}
+ assert sorted({r['txid'] for r in endpoint})==data[f'{side}_listed_txids']
+assert 'First listed spend' in page and 'Latest listed spend' in page
+assert page.count('data-label="First old funding"')==len(rows)
+def t(s): return datetime.fromisoformat(s)
+dated=0
+for r,c in zip(rows,export):
+ if not r['origin_utc']:
+  assert r['held_seconds'] is None and c['origin_utc']==c['held_seconds']==''
+  continue
+ dated+=1
+ assert t(r['origin_utc']).year in range(2009,2014)
+ assert r['held_seconds']==int((t(r['confirmed_utc'])-t(r['origin_utc'])).total_seconds())>0
+ assert r['origin_utc']==c['origin_utc'] and r['held_seconds']==int(c['held_seconds'])
+assert dated>=2156
+assert all(r['origin_txid'] and r['origin_outpoints'] and r['source_address'] for r in rows if r['group']=='Sweep cohort')
+print(f'{dated} dated origins; both endpoints and exact holding intervals verified')
