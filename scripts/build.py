@@ -163,6 +163,12 @@ def render_clusters(path, ledger_txids):
         links = ''.join(source_link(link) for link in item['links'])
         more = (f'<details class="cluster-history"><summary>Six earlier reward batches</summary><ul>{older}</ul></details>'
                 if item['id'] == 'january-mining-rewards' else '')
+        if item['id'] == 'october-casascius':
+            trace = item['trace']
+            assert trace['csv'] == 'october-casascius-trace.csv'
+            more = (f'<p class="hint">{trace["original_funding_transactions"]} original funding transactions, '
+                    f'{trace["payout_transactions"]} payouts, one consolidation. '
+                    f'<a href="{trace["csv"]}" download>Download the {trace["source_outputs"]}-output trace (CSV)</a>.</p>')
         cards.append(f"""
 <article class="cluster" id="{item['id']}">
 <p class="cluster-kind">{H(item['evidence_level'])}</p>
@@ -247,6 +253,7 @@ html = f"""<!doctype html>
 </main><footer>Maintained by <a href="https://x.com/lamps_apple">Apple Lamps</a> · Last verified snapshot, not a live feed.</footer></body></html>"""
 (doc / 'index.html').write_text(html, encoding='utf-8')
 (doc / 'related-clusters.json').write_bytes(cluster_input.read_bytes())
+(doc / 'october-casascius-trace.csv').write_bytes((root / 'october-casascius-trace.csv').read_bytes())
 (doc / 'sweeps.json').write_text(json.dumps(v, indent=2) + '\n')
 with (doc / 'sweeps.csv').open('w', newline='') as f:
     w = csv.DictWriter(f, lineterminator='\n', fieldnames=['origin_height','spend_height','confirmed_utc','txid','destination_sats','status'])

@@ -118,3 +118,29 @@ assert all(f'href="https://mempool.space/tx/{j["txid"]}"' in page for j in evide
 assert len(evidence['earlier_reward_batches'])==6
 assert sum(h['principal_sats'] for h in evidence['earlier_reward_batches'])==1_000_000_000_000
 print('Five featured clusters, 38 verified joins, and six historical batches match the public section')
+
+# Check that the expanded case reconciles without counting subthreshold inputs in the ledger.
+case=next(f for f in evidence['featured'] if f['id']=='october-casascius')
+trace=case['trace']
+trace_path=root/trace['csv']
+assert trace_path.read_bytes()==(root.parent/trace['csv']).read_bytes()
+with trace_path.open(newline='') as f:
+ trace_rows=list(csv.DictReader(f))
+assert len({r['origin_outpoint'] for r in trace_rows})==len({r['source_address'] for r in trace_rows})==len(trace_rows)==trace['source_outputs']==93
+assert len({r['origin_outpoint'].split(':')[0] for r in trace_rows})==trace['original_funding_transactions']==5
+in_ledger=[r for r in trace_rows if r['already_in_ledger']=='true']
+below=[r for r in trace_rows if r['already_in_ledger']=='false']
+assert len(in_ledger)==trace['ledger_source_outputs']==35 and {r['principal_sats'] for r in in_ledger}=={'100000000'}
+assert len(below)==trace['below_minimum_source_outputs']==58 and {r['principal_sats'] for r in below}=={'50000000'}
+case_join=next(j for j in evidence['verified_later_joins'] if f'/tx/{j["txid"]}' in case['links'][0]['url'])
+ledger_trace={(r['payout_txid'],int(r['payout_vout'])):int(r['payout_sats']) for r in in_ledger}
+all_payouts={(r['payout_txid'],int(r['payout_vout'])):int(r['payout_sats']) for r in trace_rows}
+assert len({(r['payout_txid'],r['payout_vout'],r['payout_sats']) for r in trace_rows})==len(all_payouts)==trace['payout_transactions']==case_join['total_vin']==25
+assert len(ledger_trace)==trace['ledger_payout_transactions']==case_join['direct_spends']==4
+assert ledger_trace=={(r['txid'],r['vout']):r['amount_sats'] for r in case_join['prior_outputs']}
+assert sum(ledger_trace.values())==trace['ledger_payout_sats']==case_join['linked_sats']
+assert sum(int(r['principal_sats']) for r in trace_rows)==case['amount_sats']==6_400_000_000
+assert case['amount_sats']+trace['other_input_sats']-trace['payout_fee_sats']==sum(all_payouts.values())
+assert sum(all_payouts.values())-trace['merge_fee_sats']==trace['merge_output_sats']==6_400_272_393
+assert 'Download the 93-output trace (CSV)' in page and f'href="{trace["csv"]}" download' in page
+print('October case reconciles 93 original outputs and 25 payouts with unchanged ledger-linked totals')

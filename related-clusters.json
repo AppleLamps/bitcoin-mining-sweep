@@ -99,13 +99,13 @@
     },
     {
       "id": "october-casascius",
-      "title": "Thirty-five physical Casascius coins",
+      "title": "93 Casascius funding outputs merged",
       "evidence_level": "Exact outputs spent together; maker register match",
       "period": "October 4, 2026",
-      "amount_sats": 3500000000,
-      "amount_basis": "in original 1 BTC coins",
-      "finding": "Thirty-five exact matches to the Casascius address register were redeemed in four batches. All four resulting payouts were then spent together.",
-      "limit": "The merge output also includes other inputs. The register identifies the product, not who owned or redeemed the coins.",
+      "amount_sats": 6400000000,
+      "amount_basis": "in original 2013 funding",
+      "finding": "Twenty-five payouts from 93 Casascius-listed addresses were spent together on October 4. The original outputs were 35 at 1.00 BTC and 58 at 0.50 BTC.",
+      "limit": "Only the 35 one-BTC outputs qualify for the ledger. The trace shows shared handling, not who owned or physically held the coins.",
       "links": [
         {
           "label": "October 4 consolidation",
@@ -115,7 +115,21 @@
           "label": "Casascius address register",
           "url": "https://casascius.com/fulllist.txt"
         }
-      ]
+      ],
+      "trace": {
+        "source_outputs": 93,
+        "original_funding_transactions": 5,
+        "payout_transactions": 25,
+        "ledger_source_outputs": 35,
+        "ledger_payout_transactions": 4,
+        "ledger_payout_sats": 3499991699,
+        "below_minimum_source_outputs": 58,
+        "other_input_sats": 300019,
+        "payout_fee_sats": 25534,
+        "merge_fee_sats": 2092,
+        "merge_output_sats": 6400272393,
+        "csv": "october-casascius-trace.csv"
+      }
     }
   ],
   "verified_later_joins": [
