@@ -43,3 +43,24 @@ dialog summary{cursor:pointer;font-weight:650}
   .ledger td:last-child{grid-column:1/-1}
   .ledger td:last-child small{display:inline;margin-left:.5rem}
 }
+
+/* Related clusters retain the ledger's printed-register style. */
+.page-sections{display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;font-size:.9rem;margin-top:.8rem}
+.clusters [id]{scroll-margin-top:1rem}
+.cluster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.45rem;margin:1.2rem 0}
+.cluster{min-width:0;border-top:1px solid var(--border);padding:.85rem 0 1rem}
+.cluster p{margin:.4rem 0}
+.cluster-kind{font-size:.75rem;font-weight:700;color:var(--sub);letter-spacing:.025em}
+.cluster h3{font:normal 1.45rem/1.18 Georgia,serif;margin:.35rem 0}
+.cluster-amount{font-size:.9rem;font-variant-numeric:tabular-nums}
+.cluster-amount strong{font-size:1.15rem}
+.cluster-links{padding:0;margin:.65rem 0 0;display:flex;flex-wrap:wrap;gap:.3rem .85rem;list-style:none;font-size:.875rem}
+.cluster-history{border-block:1px solid var(--border);padding:.6rem 0}
+.cluster-history summary{cursor:pointer;font-weight:650}
+.cluster-history li{overflow-wrap:anywhere}
+.cluster .cluster-history{font-size:.875rem;margin-top:.85rem}
+.cluster-joins{margin:.65rem 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.cluster-joins li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.35rem 1rem;padding:.55rem 0;border-bottom:1px solid var(--border)}
+.cluster-joins li:last-child{border:0}
+.cluster-joins small{display:block;font-size:.8rem;color:var(--sub)}
+@media(max-width:660px){.cluster-grid{grid-template-columns:minmax(0,1fr)}.cluster-joins li{grid-template-columns:minmax(0,1fr)}}

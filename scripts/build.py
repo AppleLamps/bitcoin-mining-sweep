@@ -122,6 +122,76 @@ def span(r, label):
         ref = f'{len(batch):,} listed transactions in block {block_link(r["spend_height"])}'
     return f'<div><dt>{label}</dt><dd>{when}</dd><dd>{ref}</dd></div>'
 
+def tx_link(txid, label):
+    assert tx_pattern.fullmatch(txid), txid
+    return f'<a href="{explorer}/tx/{txid}">{H(label)}</a>'
+
+def format_btc(sats):
+    return f'{sats / 100_000_000:,.2f} BTC'
+
+def render_clusters(path, ledger_txids):
+    data = json.loads(path.read_text())
+    snapshot = data['snapshot']
+    assert snapshot['through_block'] <= scan['latest_block']
+    threshold = snapshot['minimum_downstream_output_sats']
+    assert threshold == minimum_sats
+    joins = data['verified_later_joins']
+    consumed = set()
+    for join in joins:
+        sources = join['prior_outputs']
+        assert len({o['txid'] for o in sources}) == join['direct_spends'] >= 2
+        assert sum(o['amount_sats'] for o in sources) == join['linked_sats']
+        assert join['total_vin'] >= len(sources)
+        for o in sources:
+            outpoint = o['txid'], o['vout']
+            assert o['txid'] in ledger_txids and o['amount_sats'] >= threshold and outpoint not in consumed
+            consumed.add(outpoint)
+
+    allowed_link = re.compile(r'https://(?:mempool\.space/(?:tx|address)/[A-Za-z0-9]+|casascius\.com/fulllist\.txt|findsatoshi\.work/cases/the-genesis-keyring)')
+    def source_link(item):
+        assert allowed_link.fullmatch(item['url']), item
+        return f'<li><a href="{H(item["url"])}">{H(item["label"])}</a></li>'
+
+    older = ''.join(
+        f'<li><strong>{H(row["date"])}</strong>: {row["rewards"]} rewards, {format_btc(row["principal_sats"])}. '
+        + tx_link(row['txid'], 'Consolidation') + ' · '
+        + tx_link(row['followup_txid'], 'Follow-up split') + '</li>'
+        for row in data['earlier_reward_batches'])
+    cards = []
+    for item in data['featured']:
+        assert re.fullmatch('[a-z0-9-]+', item['id'])
+        links = ''.join(source_link(link) for link in item['links'])
+        more = (f'<details class="cluster-history"><summary>Six earlier reward batches</summary><ul>{older}</ul></details>'
+                if item['id'] == 'january-mining-rewards' else '')
+        cards.append(f"""
+<article class="cluster" id="{item['id']}">
+<p class="cluster-kind">{H(item['evidence_level'])}</p>
+<h3>{H(item['title'])}</h3>
+<p class="cluster-amount"><strong>{format_btc(item['amount_sats'])}</strong> {H(item['amount_basis'])}</p>
+<p class="hint">{H(item['period'])}</p>
+<p>{H(item['finding'])}</p>
+<p class="hint">{H(item['limit'])}</p>
+<ul class="cluster-links" aria-label="On-chain evidence">{links}</ul>{more}
+</article>""")
+    joined = '\n'.join(
+        f'<li><div><strong>{format_btc(j["linked_sats"])}</strong> from {j["direct_spends"]} listed spends'
+        f'<small>{j["total_vin"]:,} inputs / {j["total_vout"]:,} outputs in the full transaction</small></div>'
+        f'<div>{tx_link(j["txid"], "Transaction " + j["txid"][:10] + "…")}'
+        f'<small>Block {block_link(j["block_height"])}</small></div></li>'
+        for j in joins)
+    return f"""
+<section class="panel clusters" aria-labelledby="related-clusters">
+<h2 id="related-clusters">Possible related clusters</h2>
+<p>These are on-chain connections, not identified owners. Spending the same outputs together shows shared handling at that step. A shared destination or repeated pattern is weaker. A custodian, service, or several participants can handle coins together.</p>
+<p class="hint">Scope: {snapshot['spend_transactions']:,} listed spends, through block {block_link(snapshot['through_block'])}. The later-join check counts outputs of at least {format_btc(threshold)}. Shared dust is not used as evidence.</p>
+<div class="cluster-grid">{''.join(cards)}</div>
+<details class="cluster-history" id="verified-later-joins"><summary>{len(joins)} verified later transactions that joined ledger payouts</summary>
+<p class="hint">Amounts count only the linked outputs from separate ledger spends, before the later transaction’s fee. The later transaction may have other inputs. These are links, not a count of owners, and they should not be added to ledger totals.</p>
+<ul class="cluster-joins">{joined}</ul>
+</details>
+<p class="hint"><a href="related-clusters.json">Download cluster evidence (JSON)</a> · <a href="#ledger">Back to the dormant-spend ledger</a></p>
+</section>"""
+
 def row(i, r):
     tx = r['txid']; origin = r['origin_height']; height = r['spend_height']; group = r['group']
     source = r.get('source_address')
@@ -148,23 +218,27 @@ def row(i, r):
 # Sort the rendered ledger without changing the chronological export or row IDs.
 display_order = sorted(range(total), key=lambda i: -wide[i]['amount_sats'])
 t = '\n'.join(row(i, wide[i]) for i in display_order)
+cluster_input = root / 'related-clusters.json'
+clusters = render_clusters(cluster_input, {r['txid'] for r in wide})
 desc = f'Bitcoin spends of at least {minimum_btc} BTC after no outgoing spend since 2009–2013. See funding and spend dates, time held, and on-chain transaction details.'
 html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dormant Bitcoin Spends | Apple Lamps</title><meta name="description" content="{H(desc)}"><link rel="canonical" href="{pages}"><meta property="og:title" content="Dormant Bitcoin Spends"><meta property="og:description" content="{H(desc)}"><meta property="og:url" content="{pages}"><meta name="twitter:card" content="summary"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css?v=ledger-2"><script src="app.js?v=ledger-4" defer></script></head>
+<title>Dormant Bitcoin Spends | Apple Lamps</title><meta name="description" content="{H(desc)}"><link rel="canonical" href="{pages}"><meta property="og:title" content="Dormant Bitcoin Spends"><meta property="og:description" content="{H(desc)}"><meta property="og:url" content="{pages}"><meta name="twitter:card" content="summary"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css?v=ledger-5"><script src="app.js?v=ledger-4" defer></script></head>
 <body><header class="mast"><span class="eyebrow">Bitcoin / On-chain record</span><a href="https://x.com/lamps_apple">Apple Lamps</a></header><main>
-<section class="hero"><span class="stamp">Tracking window: January–December 2026 · UTC</span><h1>Dormant Bitcoin Spends</h1><p class="dek"><strong>At least {minimum_btc} BTC, with no outgoing spend since 2009–2013.</strong> Incoming deposits don’t break dormancy. Neither a mining reward nor a matching sweep pattern is required.</p><p class="hint">Block scan through {block_link(scan['latest_block'])} ({scan_time} UTC). This is a verified snapshot, not a live feed.</p></section>
+<section class="hero"><span class="stamp">Tracking window: January–December 2026 · UTC</span><h1>Dormant Bitcoin Spends</h1><p class="dek"><strong>At least {minimum_btc} BTC, with no outgoing spend since 2009–2013.</strong> Incoming deposits don’t break dormancy. Neither a mining reward nor a matching sweep pattern is required.</p><p class="hint">Block scan through {block_link(scan['latest_block'])} ({scan_time} UTC). This is a verified snapshot, not a live feed.</p><nav class="page-sections" aria-label="On this page"><a href="#ledger">Dormant-spend ledger</a><a href="#related-clusters">Possible related clusters</a></nav></section>
 <div class="numbers"><div class="stat"><span class="big">{btc}</span><span class="units">BTC in listed inputs</span></div><div class="stat"><span class="big">{total:,}</span><span class="units">Source records</span></div><div class="stat"><span class="big">{tx_count:,}</span><span class="units">Spend transactions</span></div></div>
 <section class="panel" aria-labelledby="ledger"><h2 id="ledger">Dormant-spend ledger</h2>
 <dl class="ledger-range">{span(first, "First listed spend")}{span(cutoff, "Latest listed spend")}</dl>
 <p class="hint">Each row traces the oldest qualifying funding in a record to the spend that moved those old coins. These dates aren’t the first or last activity for the entire address. Amounts count qualifying old inputs, not wallet balances. The minimum is {minimum_btc} BTC, with no upper limit.</p>
 <div class="controls"><label id="filter-label" for="filter" hidden>Search ledger</label><input id="filter" type="search" placeholder="Address, date, block, or txid" hidden><label class="visually-hidden" for="group">Verification group</label><select id="group" hidden><option value="">All groups</option><option>History checked</option><option>Sweep cohort</option></select><label class="visually-hidden" for="sort">Sort ledger</label><select id="sort" hidden><option value="newest">Newest spends</option><option value="oldest">Oldest spends</option><option value="held">Longest held</option><option value="largest" selected>Most BTC</option></select><span id="shown" aria-live="polite">{total:,} records</span><a href="dormant-spends.csv" download>CSV</a><a href="dormant-spends.json">JSON</a></div>
 <table class="ledger"><thead><tr><th scope="col">First old funding</th><th scope="col">Recorded spend</th><th scope="col">BTC moved</th><th scope="col">Time held</th><th scope="col">Verification</th></tr></thead><tbody id="rows">{t}</tbody></table></section>
+{clusters}
 <section class="panel methods"><h2>How we classify spends</h2><details><summary>Dormancy checks</summary><p>For the {len(other)+len(more):,} history-checked records, earlier outgoing spends in 2014 or later disqualify a source. Older outgoing transactions and incoming deposits can still exist. The {n} sweep-cohort records establish the first spend of the original 50 BTC output, not complete address history.</p><p>Time held is the interval from the oldest qualifying input’s block timestamp to the spending block’s timestamp. Read it as the age of that input, not the length of total address inactivity. Dates in the ledger and address history use the timestamp in each confirmed block’s header. The funding dates come from the <a href="{origin_index['source_url']}">public Bitcoin block data</a>.</p></details>
 <details><summary>Archived sweep cohort: {n} records</summary><p>Those spends shared a transaction format and co-spent both the 546-sat and 548-sat deposits associated with each mining key. The original sweep is archived here for reference. A pattern match does not identify an owner.</p><p><a href="sweeps.csv" download>Sweep-only CSV</a> · <a href="sweeps.json">Sweep-only JSON</a></p></details></section>
 <dialog id="record-dialog" aria-labelledby="record-title"><div class="dialog-head"><h2 id="record-title">Transaction details</h2><form method="dialog"><button type="submit">Close</button></form></div><div id="record-body" aria-live="polite"></div></dialog>
 </main><footer>Maintained by <a href="https://x.com/lamps_apple">Apple Lamps</a> · Last verified snapshot, not a live feed.</footer></body></html>"""
 (doc / 'index.html').write_text(html, encoding='utf-8')
+(doc / 'related-clusters.json').write_bytes(cluster_input.read_bytes())
 (doc / 'sweeps.json').write_text(json.dumps(v, indent=2) + '\n')
 with (doc / 'sweeps.csv').open('w', newline='') as f:
     w = csv.DictWriter(f, lineterminator='\n', fieldnames=['origin_height','spend_height','confirmed_utc','txid','destination_sats','status'])

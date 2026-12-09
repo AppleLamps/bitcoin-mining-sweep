@@ -97,3 +97,24 @@ assert later['address_latest_txid']=='aa4cc0e99d2f9c4f1591a8f4b53b78309330c96e71
 assert later['address_latest_block']==979242>later['spend_height']
 assert t(later['address_latest_utc'])>t(later['confirmed_utc'])
 print(f'Block-header timestamps agree across the ledger and {len(addresses)} address histories')
+
+# Check the public section's anchors, evidence links, and snapshot totals.
+assert 'href="#related-clusters"' in page and '<h2 id="related-clusters">Possible related clusters</h2>' in page
+evidence=json.loads((root/'related-clusters.json').read_text())
+assert (root/'related-clusters.json').read_bytes()==(root.parent/'related-clusters.json').read_bytes()
+snapshot=evidence['snapshot']
+assert snapshot['through_block']<=data['block_scan']['latest_block']
+snapshot_rows=[r for r in rows if r['spend_height']<=snapshot['through_block']]
+assert snapshot['spend_transactions']==len({r['txid'] for r in snapshot_rows})
+assert snapshot['source_records']==len(snapshot_rows)
+assert len(evidence['featured'])==5 and len(evidence['verified_later_joins'])==38
+assert '38 verified later transactions that joined ledger payouts' in page
+assert sorted(x['linked_sats'] for x in evidence['verified_later_joins'])==[x['linked_sats'] for x in evidence['verified_later_joins']][::-1]
+for f in evidence['featured']:
+ assert f'id="{f["id"]}"' in page
+ assert f'{f["amount_sats"]/100_000_000:,.2f} BTC' in page
+ assert all(f'href="{j["url"]}"' in page for j in f['links'])
+assert all(f'href="https://mempool.space/tx/{j["txid"]}"' in page for j in evidence['verified_later_joins'])
+assert len(evidence['earlier_reward_batches'])==6
+assert sum(h['principal_sats'] for h in evidence['earlier_reward_batches'])==1_000_000_000_000
+print('Five featured clusters, 38 verified joins, and six historical batches match the public section')

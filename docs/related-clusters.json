@@ -1,0 +1,1327 @@
+{
+  "snapshot": {
+    "through_block": 979453,
+    "through_utc": "2026-12-09T17:46:39+00:00",
+    "source_records": 2156,
+    "spend_transactions": 1979,
+    "minimum_downstream_output_sats": 100000000,
+    "direct_multi_source_spends": 48,
+    "reused_recipient_scripts": 21
+  },
+  "featured": [
+    {
+      "id": "three-december-spends",
+      "title": "Three December spends, one destination",
+      "evidence_level": "Exact outputs spent together",
+      "period": "December 5–6, 2026",
+      "amount_sats": 27746648622,
+      "amount_basis": "from three separate listed spends",
+      "finding": "Three dormant sources moved separately on December 5. The next day, their three exact payout outputs were the only inputs in a transaction with a single output.",
+      "limit": "This links the handling of the three payouts. It does not identify the people who held the original addresses.",
+      "links": [
+        {
+          "label": "December 6 consolidation",
+          "url": "https://mempool.space/tx/0ae26baf861fd5de948f68efd7abbb28869213de8f49f3c45bcb7dff56169545"
+        }
+      ]
+    },
+    {
+      "id": "six-spends-june",
+      "title": "Six spends converge in June",
+      "evidence_level": "Exact outputs spent together",
+      "period": "January 18–June 12, 2026",
+      "amount_sats": 35071634395,
+      "amount_basis": "from six separate listed spends",
+      "finding": "Six payouts from January through May were spent together on June 12. The merger had nine inputs and one output; the amount above counts only the six traced payouts.",
+      "limit": "Common downstream handling is established, not one original owner.",
+      "links": [
+        {
+          "label": "June 12 consolidation",
+          "url": "https://mempool.space/tx/bafb7718aaaf8aaa33bbc5982b28145923ad876c89d7536e9d55081735b3425d"
+        }
+      ]
+    },
+    {
+      "id": "early-2013-multisig",
+      "title": "Early-2013 funds reach three multisignature addresses",
+      "evidence_level": "Direct link for two of three recipients",
+      "period": "April–September 2026",
+      "amount_sats": 90009879762,
+      "amount_basis": "received in 36 separate listed spends",
+      "finding": "Thirty-six addresses spent old inputs funded in early 2013 and sent about 25 BTC each to three receiving addresses that each require two of three signatures. In April, substantial outputs from two of these recipients were spent together in two different transactions.",
+      "limit": "The entire amount did not merge in one transaction. Similar payouts to the third recipient do not establish the same controller for all three.",
+      "links": [
+        {
+          "label": "April 13 shared spend",
+          "url": "https://mempool.space/tx/1aec56eeaa77073b04faf56aa512fb498e49b16bedcf881bf81721111125f716"
+        },
+        {
+          "label": "April 22 shared spend",
+          "url": "https://mempool.space/tx/bae4740bcf64ad89af54924803475001b365d077fd9f1a3536fbcb62ea2453dd"
+        },
+        {
+          "label": "Recipient 1 history",
+          "url": "https://mempool.space/address/bc1q6js9ng4hpt7f5l94jpl27mulupydhz6uknkagmm3zegnaxnz0nvsl4wd8t"
+        },
+        {
+          "label": "Recipient 2 history",
+          "url": "https://mempool.space/address/bc1q688lmaxnx3vphm70sk6njeltns2kc2gyvfw2wgx4wgj4reyk0hcsf5jpzf"
+        },
+        {
+          "label": "Recipient 3 history",
+          "url": "https://mempool.space/address/bc1qdwqh6gnkjr2kypmetk8nakahjevpa2r2e4x60ny0yfvegmazmcuqrkwu6v"
+        }
+      ]
+    },
+    {
+      "id": "january-mining-rewards",
+      "title": "Forty 2010 mining rewards move together",
+      "evidence_level": "Original inputs spent together; historical pattern",
+      "period": "January 10, 2026",
+      "amount_sats": 200000000000,
+      "amount_basis": "in 40 original 50 BTC rewards",
+      "finding": "Forty rewards were spent into one output. In the next block, that output was split into 72 outputs. Six earlier batches had the same distinctive pattern: 20 or 40 old 50 BTC reward outputs consolidated into one, then split soon afterward.",
+      "limit": "The seven batches total 12,000.00 BTC in original rewards. The six earlier batches are context, not additional entries in the 2026 totals. A repeated workflow suggests coordinated handling, not necessarily the same owner or miner.",
+      "links": [
+        {
+          "label": "January 10 consolidation",
+          "url": "https://mempool.space/tx/81f87a0b2539bc82d9a5b626f6b3747973948807dfe69d8087187204586f68a3"
+        },
+        {
+          "label": "Split in the next block",
+          "url": "https://mempool.space/tx/73f379095efb791df65436c18fdf62f5d6ff65c67366be5b206826e1d15145c9"
+        },
+        {
+          "label": "Historical batch research",
+          "url": "https://findsatoshi.work/cases/the-genesis-keyring"
+        }
+      ]
+    },
+    {
+      "id": "october-casascius",
+      "title": "Thirty-five physical Casascius coins",
+      "evidence_level": "Exact outputs spent together; maker register match",
+      "period": "October 4, 2026",
+      "amount_sats": 3500000000,
+      "amount_basis": "in original 1 BTC coins",
+      "finding": "Thirty-five exact matches to the Casascius address register were redeemed in four batches. All four resulting payouts were then spent together.",
+      "limit": "The merge output also includes other inputs. The register identifies the product, not who owned or redeemed the coins.",
+      "links": [
+        {
+          "label": "October 4 consolidation",
+          "url": "https://mempool.space/tx/d5d6a48ad172a0da06b6c921e10d456d374dd5266c6eab28a513c5ace75ddc4c"
+        },
+        {
+          "label": "Casascius address register",
+          "url": "https://casascius.com/fulllist.txt"
+        }
+      ]
+    }
+  ],
+  "verified_later_joins": [
+    {
+      "txid": "bafb7718aaaf8aaa33bbc5982b28145923ad876c89d7536e9d55081735b3425d",
+      "block_height": 953397,
+      "total_vin": 9,
+      "total_vout": 1,
+      "direct_spends": 6,
+      "linked_sats": 35071634395,
+      "prior_outputs": [
+        {
+          "txid": "8cf0b35d60b3e0baad34974d69c2bbfc618c70f1dfd7ac54cdf253c84f56d07b",
+          "vout": 0,
+          "amount_sats": 3169996000
+        },
+        {
+          "txid": "c3611248005196e1d2cfd783ffa6906a7b3b6a2875d351da7c78e45fc8438adf",
+          "vout": 0,
+          "amount_sats": 7999998000
+        },
+        {
+          "txid": "c3cf970fec07258fa08b4b18112d1d86a49061bf88d0c332fa40b813f265dc0d",
+          "vout": 0,
+          "amount_sats": 19999995700
+        },
+        {
+          "txid": "c9371943efa34f1ca36d5a1529b7ccaae92661624984b40138d3fb2ecae57938",
+          "vout": 0,
+          "amount_sats": 1000646345
+        },
+        {
+          "txid": "e2bff600a2c80b1de8a79e7d1791559a8c19e7d73cea6fae60e84a7dcd8c55d8",
+          "vout": 0,
+          "amount_sats": 1000998800
+        },
+        {
+          "txid": "fde46df343e0d9e9f22ab4900c39afda69997a116e650c04d2205c266aea20dc",
+          "vout": 0,
+          "amount_sats": 1899999550
+        }
+      ]
+    },
+    {
+      "txid": "0ae26baf861fd5de948f68efd7abbb28869213de8f49f3c45bcb7dff56169545",
+      "block_height": 979045,
+      "total_vin": 3,
+      "total_vout": 1,
+      "direct_spends": 3,
+      "linked_sats": 27746648622,
+      "prior_outputs": [
+        {
+          "txid": "1bcf4cbde7c035d6451fb14884a91101cf891432e414f28ec1294a187bfd870b",
+          "vout": 0,
+          "amount_sats": 6230999639
+        },
+        {
+          "txid": "b7935a16b0b0cf51027584daa0a0518d0f982926c135006d019d1a7a5dc8a50b",
+          "vout": 0,
+          "amount_sats": 13015648358
+        },
+        {
+          "txid": "fa4494c7fa8a6cd55f8676ebb30890e0914312ffef8a1a3e0d50206d2edccbdf",
+          "vout": 0,
+          "amount_sats": 8500000625
+        }
+      ]
+    },
+    {
+      "txid": "5e6a105ed8c2636d8a6b95cbe3405a228795eaeb03f34271ef5eff24ad1f10fe",
+      "block_height": 955155,
+      "total_vin": 16,
+      "total_vout": 1,
+      "direct_spends": 11,
+      "linked_sats": 15679044609,
+      "prior_outputs": [
+        {
+          "txid": "0a530213dcd0a6ba2e00300fcaeb5ac884604d22cf4bb2e00b35b13a2a871009",
+          "vout": 0,
+          "amount_sats": 3405494683
+        },
+        {
+          "txid": "2c794cdbcf2f0766d8478c83a3d761361eb907e9d878111f6eaa580934528387",
+          "vout": 0,
+          "amount_sats": 960615004
+        },
+        {
+          "txid": "4746e0a6930e7a83d2ac2a1e9d352306b0dfda3cecc3672caeb4ec1becb1b045",
+          "vout": 0,
+          "amount_sats": 889999330
+        },
+        {
+          "txid": "6c1d7c18d3c6f90ba8c7949fb119644bb5cd25453a6a6d4d52fdfe9ab30fa714",
+          "vout": 0,
+          "amount_sats": 898117400
+        },
+        {
+          "txid": "71a28fa0ddbec47b1c39ae1633c42d7f9b8e1f7934f91fe4c093ca4821ed8d29",
+          "vout": 0,
+          "amount_sats": 1140499337
+        },
+        {
+          "txid": "7ba85f64a4beb740e29b014bd774a937810c124bd490322722ae36dc92492fda",
+          "vout": 1,
+          "amount_sats": 904666600
+        },
+        {
+          "txid": "8aa0c996e87c087f5034b63f5c3abf69b88d6d4d5ce072d8c458c8fcad00240d",
+          "vout": 0,
+          "amount_sats": 2885999560
+        },
+        {
+          "txid": "a4ecf10c3cbf0ecd26c56604177ccb75c72fdcc4a29b5ebd6f995faffb8be321",
+          "vout": 0,
+          "amount_sats": 1499999779
+        },
+        {
+          "txid": "bb9370f400b10dc98ca56d1dbdcb5075e9d83d8aa8ae85aea38957a8dab8eca4",
+          "vout": 1,
+          "amount_sats": 1091915676
+        },
+        {
+          "txid": "f43a13e166d40d7be4d005afbc39da3a3caf8c8485e31ba2496eff25b7f8bd89",
+          "vout": 0,
+          "amount_sats": 899998895
+        },
+        {
+          "txid": "fa564de98fb6693e19d0a5a02b3f768c7fc8b75dec444fc03955aa63a7d07b80",
+          "vout": 0,
+          "amount_sats": 1101738345
+        }
+      ]
+    },
+    {
+      "txid": "1aec56eeaa77073b04faf56aa512fb498e49b16bedcf881bf81721111125f716",
+      "block_height": 944890,
+      "total_vin": 6,
+      "total_vout": 3,
+      "direct_spends": 6,
+      "linked_sats": 15002635900,
+      "prior_outputs": [
+        {
+          "txid": "1eb88197204a5dccbc182bb61c3b6d3c2da3f5cec8541fe1e07eb5c56a1c5fab",
+          "vout": 0,
+          "amount_sats": 2500524808
+        },
+        {
+          "txid": "6df70474ddb057622f099300b09a7f94444b0a0ad10b4577ef2fbca6297c4ded",
+          "vout": 0,
+          "amount_sats": 2500114808
+        },
+        {
+          "txid": "7eb8f1aeb8feff46dda9a8b0d72dd56943025d31695d3e103865a2fe3392ceba",
+          "vout": 0,
+          "amount_sats": 2501058334
+        },
+        {
+          "txid": "96b29c795a46ca0fdf789ca01df06f31752530416a88ba98d59d3ec20ac795a0",
+          "vout": 0,
+          "amount_sats": 2500058334
+        },
+        {
+          "txid": "a66d68600aec1c14479f1be8d0982c6bb14c0b7f00654adbf8936737e6318c82",
+          "vout": 0,
+          "amount_sats": 2500614808
+        },
+        {
+          "txid": "fb69a4985c2f813ac990c91cf605d52c736fddf1b724da1be63ccc8bbbdc0f5e",
+          "vout": 0,
+          "amount_sats": 2500264808
+        }
+      ]
+    },
+    {
+      "txid": "bae4740bcf64ad89af54924803475001b365d077fd9f1a3536fbcb62ea2453dd",
+      "block_height": 946180,
+      "total_vin": 7,
+      "total_vout": 16,
+      "direct_spends": 6,
+      "linked_sats": 15000498858,
+      "prior_outputs": [
+        {
+          "txid": "32aaca127d400f71f70b04e981954c54d674a238ae42826413908b60034addb4",
+          "vout": 0,
+          "amount_sats": 2500064818
+        },
+        {
+          "txid": "3d7b18d96dfd7c224cf0c72b1669c358947ea52e569fcbd90bd8e1a0e83686af",
+          "vout": 0,
+          "amount_sats": 2500064808
+        },
+        {
+          "txid": "6adfd96e3156e15363302208ca2735c59eec2fb68cc4db6b96fec6159f0ce576",
+          "vout": 0,
+          "amount_sats": 2500224808
+        },
+        {
+          "txid": "7f745ea8330456d5838958b4207ce71811ebbcfe3054cd37d7af7f1268213445",
+          "vout": 0,
+          "amount_sats": 2500014808
+        },
+        {
+          "txid": "abaa6c22dc8e18c5ca857a085900257e985802a2bdf272bba2950c411da9a996",
+          "vout": 0,
+          "amount_sats": 2500114808
+        },
+        {
+          "txid": "af75ee3c63827b06fe42dfa00009e92ff5837573b99b7d042f8e126d584b838c",
+          "vout": 0,
+          "amount_sats": 2500014808
+        }
+      ]
+    },
+    {
+      "txid": "6022303b596e74f75c0f1e6ecb23e0ea1a984e696d5180509af4262d8a2bb150",
+      "block_height": 973836,
+      "total_vin": 20,
+      "total_vout": 16,
+      "direct_spends": 4,
+      "linked_sats": 10001077080,
+      "prior_outputs": [
+        {
+          "txid": "078d5ca0f37e71f56452263e91d32292b26d64a8419bb3b835f1c8d025d6a6c4",
+          "vout": 0,
+          "amount_sats": 2500034270
+        },
+        {
+          "txid": "1c8feeb6fff3497db7dc7f5b5c36ca9ccfb703a0623f0410732936e8b29a72ac",
+          "vout": 0,
+          "amount_sats": 2500724270
+        },
+        {
+          "txid": "e7edee6e69e0fabaefafdbafa3d42da285e94558e3b980d94d88c44bccac26ce",
+          "vout": 0,
+          "amount_sats": 2500094270
+        },
+        {
+          "txid": "fbae8b51a99da4ba9d659568ef0d0fba2d57cfa4bbfc49b6d7b73e0a9f4dd86d",
+          "vout": 0,
+          "amount_sats": 2500224270
+        }
+      ]
+    },
+    {
+      "txid": "a11a2fdc812df95664b06c96a6b1328517fb411c831e4af0672509ffcdfd58b4",
+      "block_height": 969154,
+      "total_vin": 4,
+      "total_vout": 16,
+      "direct_spends": 4,
+      "linked_sats": 10000350400,
+      "prior_outputs": [
+        {
+          "txid": "18fb6e9c7199ae9590c3cad84be92584ed1b08b189379dc8d6fca289c0676ad9",
+          "vout": 0,
+          "amount_sats": 2500075100
+        },
+        {
+          "txid": "afde2a24395d3def35820a6ab7859dbbe290900fbeb7253fe2a3f0636ef413ee",
+          "vout": 0,
+          "amount_sats": 2500025100
+        },
+        {
+          "txid": "b535876eec61f239e8357a4e27f4ec491f1e4449484d41c716d21a3dfc1fa0f2",
+          "vout": 0,
+          "amount_sats": 2500125100
+        },
+        {
+          "txid": "d184f2cc17ec826cf50d73474d4e64bbd1e01d18a2d22d2664ceebf3d303c6cf",
+          "vout": 0,
+          "amount_sats": 2500125100
+        }
+      ]
+    },
+    {
+      "txid": "892d632d32c73f215dfa0e4034e116563148dab947cdc2825a79639ac4383ba7",
+      "block_height": 945838,
+      "total_vin": 4,
+      "total_vout": 1,
+      "direct_spends": 4,
+      "linked_sats": 7353802841,
+      "prior_outputs": [
+        {
+          "txid": "086702c1349f538d703c9faa3883598f77ebc016fc55f3e0e9e96e4fad997a64",
+          "vout": 0,
+          "amount_sats": 1999999407
+        },
+        {
+          "txid": "961344d1629b8a2c672ba2154b1baf33b41a5bb7d541ba09fc855a91b91e42fb",
+          "vout": 0,
+          "amount_sats": 2474749812
+        },
+        {
+          "txid": "e45644bd15d96469d54fe90932a942086717c39585c14191f33be9525697901b",
+          "vout": 0,
+          "amount_sats": 997749812
+        },
+        {
+          "txid": "f53656070d8d2abe5cc3168a50f02002da188e4a9bcd39d26c42769872f22b22",
+          "vout": 0,
+          "amount_sats": 1881303810
+        }
+      ]
+    },
+    {
+      "txid": "0af88fc86fd7e0b6471212ad96d377e39a605c3d24b8e86f7459fab0d1e72012",
+      "block_height": 934292,
+      "total_vin": 7,
+      "total_vout": 2,
+      "direct_spends": 3,
+      "linked_sats": 6930140371,
+      "prior_outputs": [
+        {
+          "txid": "1071b70c3ce34ee2bcb539818c79edd3a29401a2d95aed962533f2972ddb29c6",
+          "vout": 0,
+          "amount_sats": 2000000221
+        },
+        {
+          "txid": "4dbbe8ce6b6075c58c24f5f9b5611e96c3bf5e2a2e091bfb5f94d5fd9801658d",
+          "vout": 0,
+          "amount_sats": 2930139603
+        },
+        {
+          "txid": "f1155345b0b7f1b593e7f14a09b3d6fa099c88086194528e6ce39fcd62f648bb",
+          "vout": 0,
+          "amount_sats": 2000000547
+        }
+      ]
+    },
+    {
+      "txid": "1748e71f1fa0d5a98afb299074902a77f1ac53b3965e3d7f3fb3ae6762573b36",
+      "block_height": 935160,
+      "total_vin": 5,
+      "total_vout": 1,
+      "direct_spends": 4,
+      "linked_sats": 5499986866,
+      "prior_outputs": [
+        {
+          "txid": "71d11d40571ac94c440487e5a2a560ea3b090f6795d71c30b5a9b150fcac48f2",
+          "vout": 0,
+          "amount_sats": 1999997469
+        },
+        {
+          "txid": "8747291be6262edb9203e45e6edbd656b09e0f49b16c9071b78044a2e5cfb186",
+          "vout": 0,
+          "amount_sats": 999997469
+        },
+        {
+          "txid": "bfcdb749f0c06cdd23d90eabd9af31536c91fa71202cc6b7403f9417d9f88f44",
+          "vout": 0,
+          "amount_sats": 499997469
+        },
+        {
+          "txid": "cc1dc2b56e69a7c08374a40906df09b0a720ee619b0f420e65b47857cfb31df3",
+          "vout": 0,
+          "amount_sats": 1999994459
+        }
+      ]
+    },
+    {
+      "txid": "a43e56066121b61f7179b1f44cf3901793fef3042fbbab42fead085e9b748be0",
+      "block_height": 944870,
+      "total_vin": 3,
+      "total_vout": 16,
+      "direct_spends": 2,
+      "linked_sats": 5000536668,
+      "prior_outputs": [
+        {
+          "txid": "2e12a60f52146eac87e15fe943693ebcd2e108381ff53498504d2d200d69a4cd",
+          "vout": 0,
+          "amount_sats": 2500008334
+        },
+        {
+          "txid": "6a57d64107179458fd2b63fc0150e5fc9f9ecd14ed0632dc123c99b5cc699f66",
+          "vout": 0,
+          "amount_sats": 2500528334
+        }
+      ]
+    },
+    {
+      "txid": "43d39d176a54a07b6a8f8bdd4435b4f8223acfec2c5faa1f4a3ed998636083d1",
+      "block_height": 962596,
+      "total_vin": 18,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 4110425011,
+      "prior_outputs": [
+        {
+          "txid": "1e81504a56a31ae28578f11c9ec6d83f5683bd1070776b444c07add6053f13b3",
+          "vout": 0,
+          "amount_sats": 2079897588
+        },
+        {
+          "txid": "c33a2b0dd0fea559754c02b7a54726fb41c124ea8619272ec39f9d8cc7978bf5",
+          "vout": 0,
+          "amount_sats": 2030527423
+        }
+      ]
+    },
+    {
+      "txid": "0c2805f1d3878ebdf7006eddd3a55ba01e8578ee50a3a56223e8b62e35176f09",
+      "block_height": 934292,
+      "total_vin": 2,
+      "total_vout": 2,
+      "direct_spends": 2,
+      "linked_sats": 4000000296,
+      "prior_outputs": [
+        {
+          "txid": "235f89db2fa9fef02e481822f058e301d61de4d93bbe7995986e9e9cb459ccdb",
+          "vout": 0,
+          "amount_sats": 2000000075
+        },
+        {
+          "txid": "e507b80b81ac9c87d3e1c318d5cf8c0084293495c3fc5ba2b521f6a4963a0fb5",
+          "vout": 0,
+          "amount_sats": 2000000221
+        }
+      ]
+    },
+    {
+      "txid": "a0c3f62b8441359e13983df4447bfdcd93238d23dcae02c0d1e304b5ae587b97",
+      "block_height": 931506,
+      "total_vin": 3,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 3811447395,
+      "prior_outputs": [
+        {
+          "txid": "8e4e3ab44e303ece4ea99d070f89d2b5988b36392009e268cb8f9650ff8edea2",
+          "vout": 0,
+          "amount_sats": 2448998797
+        },
+        {
+          "txid": "e29996a5006a1c5707c43e03e9e79527a89ae37c7bee37a5bd50bbef5258afbf",
+          "vout": 0,
+          "amount_sats": 1362448598
+        }
+      ]
+    },
+    {
+      "txid": "d5d6a48ad172a0da06b6c921e10d456d374dd5266c6eab28a513c5ace75ddc4c",
+      "block_height": 969895,
+      "total_vin": 25,
+      "total_vout": 1,
+      "direct_spends": 4,
+      "linked_sats": 3499991699,
+      "prior_outputs": [
+        {
+          "txid": "44f448992b1d820639b1a803e0ffe70a3976c10c63ec0b45c531e29aa4e43ca2",
+          "vout": 0,
+          "amount_sats": 899997576
+        },
+        {
+          "txid": "451d58921fb6dcf7103ad482d3ad6a953d9ee03e42501a9d213af2bbf9375607",
+          "vout": 0,
+          "amount_sats": 699997977
+        },
+        {
+          "txid": "63af15e874bac92457d030c6d4b4ba08bf47b29894adb352125bee37583783e3",
+          "vout": 0,
+          "amount_sats": 1199997578
+        },
+        {
+          "txid": "64b7d56e88f81a91c6658937e5425973c84cb27fa1ceb842fc092a282c66fcba",
+          "vout": 0,
+          "amount_sats": 699998568
+        }
+      ]
+    },
+    {
+      "txid": "b347dea6e7060de3c022b541e362099c820235383c53acad97ed54aaf21d9d18",
+      "block_height": 946056,
+      "total_vin": 67,
+      "total_vout": 1,
+      "direct_spends": 8,
+      "linked_sats": 1840182125,
+      "prior_outputs": [
+        {
+          "txid": "1c649cb9da708dc35e59cc7a71eacc848a63620c4f9f91d0ba92ea36f8dd7b05",
+          "vout": 0,
+          "amount_sats": 312441480
+        },
+        {
+          "txid": "24826ea5906f3f3d31e3c7fa7bdcd7a2d45f298fb47ef0c17645762170f02bfb",
+          "vout": 0,
+          "amount_sats": 113709085
+        },
+        {
+          "txid": "4ae853fb43f2080a2013f85bcfe097a1bbee49cf23153bfec1814d15ed2b2ad4",
+          "vout": 0,
+          "amount_sats": 360995080
+        },
+        {
+          "txid": "5e13d15b71e3b67cf44a5b8433861ca8d5fecc379b72041799063aae003716b7",
+          "vout": 0,
+          "amount_sats": 149995080
+        },
+        {
+          "txid": "70b128ccd4726db619e289c40b85b4f625acabd3695ed4d35babde855c30b066",
+          "vout": 0,
+          "amount_sats": 137968080
+        },
+        {
+          "txid": "a2ca74afa15bbdeb67550179ae3728e41d90ad2fbcce6eeb5ecbe9f98c886557",
+          "vout": 0,
+          "amount_sats": 163190080
+        },
+        {
+          "txid": "da5f362892ae1d8c7421e149028a6703cc7b6ac40dbefdc08d014173e0657373",
+          "vout": 0,
+          "amount_sats": 199992120
+        },
+        {
+          "txid": "fa994cbf05979dcea8290b7c601baa15bd169774f2c00eb6fc584e3c235ac29c",
+          "vout": 0,
+          "amount_sats": 401891120
+        }
+      ]
+    },
+    {
+      "txid": "f0deb4d331310c08e6b16300ea3814c9794158c9e33366574ef260f949654a49",
+      "block_height": 931587,
+      "total_vin": 6,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 1782167624,
+      "prior_outputs": [
+        {
+          "txid": "949b8bbf0102303735c2904fd2c2fae72c0072c26d5cdec257f9ea9984364816",
+          "vout": 0,
+          "amount_sats": 802169679
+        },
+        {
+          "txid": "9c66bfd8b7a6a62c334c1b493c1e68f7590b69abbadf1f42d52c4ea650cb617e",
+          "vout": 0,
+          "amount_sats": 979997945
+        }
+      ]
+    },
+    {
+      "txid": "efe4fe61b265310f5d373fb34237e621472accac467cf17f6af1e469ae6c1995",
+      "block_height": 934920,
+      "total_vin": 7,
+      "total_vout": 1,
+      "direct_spends": 5,
+      "linked_sats": 1678531243,
+      "prior_outputs": [
+        {
+          "txid": "008cd40f38f2235efb4295a190ab4278621c77a7911569aaf5097125253f345f",
+          "vout": 0,
+          "amount_sats": 336617139
+        },
+        {
+          "txid": "39460431dcf5f2007e8dc5ea5ecce892b88311257b175498a1c75131d538a21e",
+          "vout": 0,
+          "amount_sats": 272014410
+        },
+        {
+          "txid": "4ec2a5f33c10cc1a66819234a01f59fa167e1709121a7f95157349a52447d307",
+          "vout": 0,
+          "amount_sats": 535009211
+        },
+        {
+          "txid": "860e8f8332e825f214ce8e0b433886f4b29db4bc1dd945fa61b44d4446e554a6",
+          "vout": 0,
+          "amount_sats": 268095080
+        },
+        {
+          "txid": "e669d57d91dfb93b5e0a8779fae819c139efcce793dd35135db75fd6ddc38d41",
+          "vout": 0,
+          "amount_sats": 266795403
+        }
+      ]
+    },
+    {
+      "txid": "0e112258602d26d7321ee051f6db05ee2934e0b728460a86683bb767d4815222",
+      "block_height": 935005,
+      "total_vin": 14,
+      "total_vout": 1,
+      "direct_spends": 10,
+      "linked_sats": 1544667416,
+      "prior_outputs": [
+        {
+          "txid": "0c0b47c04e27f48fb00ea2e41d42884b497462816fbdb3b881bcd9d6e3d76cd8",
+          "vout": 0,
+          "amount_sats": 130232605
+        },
+        {
+          "txid": "1662765329e674ce14c5b89f4d5925d3bd38d14cce21427441bd697309a86b40",
+          "vout": 0,
+          "amount_sats": 185345080
+        },
+        {
+          "txid": "21cb9c4fbd9bf398964a7dddb9f6fc95e269d03a8d650e39cc567455d9bde210",
+          "vout": 0,
+          "amount_sats": 170582080
+        },
+        {
+          "txid": "2ecd705d9833cdabb246e815bbcc3ecf8d22b9f2ab60d892062ad5523f88070d",
+          "vout": 0,
+          "amount_sats": 176722080
+        },
+        {
+          "txid": "5624dd32df3aa5a18cbfd1b630aaef607865e1553d2c923f819b22a92c138b0a",
+          "vout": 0,
+          "amount_sats": 167114827
+        },
+        {
+          "txid": "a2160b289c472c3d76de8e8ce1961a5597451e0066f9175135562c48db1db663",
+          "vout": 0,
+          "amount_sats": 134094041
+        },
+        {
+          "txid": "bad248407664985bea8d66a83ef3f9a58e9e68a933c66b9824acb24d1754e21e",
+          "vout": 0,
+          "amount_sats": 136748080
+        },
+        {
+          "txid": "dfa2479534e102304b524498bc10fa6476227e63dd703298e9008b1b4e69243a",
+          "vout": 0,
+          "amount_sats": 158858163
+        },
+        {
+          "txid": "ebd099fbf6a834329f6a8847277669cf5e278c2196738636d8ac8427bebfde84",
+          "vout": 0,
+          "amount_sats": 146178339
+        },
+        {
+          "txid": "fe9ea433c65ec11daffb16e9fea9409e710d73bdd7f3d356aee5b20b1c364d67",
+          "vout": 0,
+          "amount_sats": 138792121
+        }
+      ]
+    },
+    {
+      "txid": "6e45d2786f2048454445f1a7b9a5e547779a7a492b1a39e74496f39c26a64f04",
+      "block_height": 961090,
+      "total_vin": 159,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 1499998934,
+      "prior_outputs": [
+        {
+          "txid": "5a2878c6ede7df88b2f259a68707dd44d88e34c55669a60c94776b67cbc22184",
+          "vout": 0,
+          "amount_sats": 999999467
+        },
+        {
+          "txid": "ba4baa56b7c2b2638e1e324368841c90b072ea9c2580a04df6c37cbf85fe45d2",
+          "vout": 0,
+          "amount_sats": 499999467
+        }
+      ]
+    },
+    {
+      "txid": "64fa88cc5c0aef9e2be4a289d7424d73533ad068dcbcb46a2dcdf63a2c9af8ae",
+      "block_height": 967127,
+      "total_vin": 3,
+      "total_vout": 2,
+      "direct_spends": 2,
+      "linked_sats": 1384607095,
+      "prior_outputs": [
+        {
+          "txid": "a811955a27fee17424fd1ce124f37341a13bbe4f30908b8a88ca392ba854b964",
+          "vout": 0,
+          "amount_sats": 144998895
+        },
+        {
+          "txid": "d7b77d1bb951da3c2b39f2b3249cd454fd7acaacdeb4ca6f8f9753368fffdfd8",
+          "vout": 0,
+          "amount_sats": 1239608200
+        }
+      ]
+    },
+    {
+      "txid": "12fb1b1817f240fae613813555c43173ab1b16bca5ab49d88d2c82de9120daaf",
+      "block_height": 934900,
+      "total_vin": 4,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 1372452200,
+      "prior_outputs": [
+        {
+          "txid": "180d86d087151c9671ac0ed292f2b3fde1c1665e4998cc5e6eeb72a046b64978",
+          "vout": 0,
+          "amount_sats": 975516120
+        },
+        {
+          "txid": "51311304c14fd7ce9f1c998ebaa00f9e7ab585715938bfbb28b6496947ba4a85",
+          "vout": 0,
+          "amount_sats": 396936080
+        }
+      ]
+    },
+    {
+      "txid": "292086e2d6bdc8aa86f50a1ab323967cf9cf0f6df67baf2026944fb2a9e2c31a",
+      "block_height": 945937,
+      "total_vin": 66,
+      "total_vout": 1,
+      "direct_spends": 7,
+      "linked_sats": 1355482215,
+      "prior_outputs": [
+        {
+          "txid": "2fd07bbc71c4cdd861b494ad9c4e48ca7e390e127f89c25eb26c32a0758e30d2",
+          "vout": 0,
+          "amount_sats": 154203080
+        },
+        {
+          "txid": "32a33c6c8b7240c88602b1e3a95988b20b2469eb3f2bdeff60add6e9506c2aa2",
+          "vout": 0,
+          "amount_sats": 111617952
+        },
+        {
+          "txid": "58dad048f2ac9fa8ac453124c7a69c5e243dd259c7e51a3bf84aa5f20b112f67",
+          "vout": 0,
+          "amount_sats": 141565080
+        },
+        {
+          "txid": "8d60ca4355e13c1de054213daf8a556076104c9cace3a435fabdf9445b654dfe",
+          "vout": 0,
+          "amount_sats": 339695520
+        },
+        {
+          "txid": "bd59134b2585725695c08e46c878c855b80c51885a78ce95d637358af37efbf4",
+          "vout": 0,
+          "amount_sats": 283159435
+        },
+        {
+          "txid": "f110adebe708866a0659f47d6d9dda60a942e321a81242b26ee370021a28bd05",
+          "vout": 0,
+          "amount_sats": 190288080
+        },
+        {
+          "txid": "f69af57893bbc0b13b4e7f870f2145193a56a0ec2a407a80317bb26b13291d36",
+          "vout": 0,
+          "amount_sats": 134953068
+        }
+      ]
+    },
+    {
+      "txid": "facb4f1d102becc0a273392bff218e176b436e19c9a4a4236ea24c6e02ce501c",
+      "block_height": 946056,
+      "total_vin": 65,
+      "total_vout": 1,
+      "direct_spends": 7,
+      "linked_sats": 1258245931,
+      "prior_outputs": [
+        {
+          "txid": "0470547327b73930e3a5391e293dcaf4be60706bb6488d0c773ad5c7d5d3a34e",
+          "vout": 0,
+          "amount_sats": 149995180
+        },
+        {
+          "txid": "1b9135fbc999c8e17d6f54ccd4bad003410a288978df8500eea71870624c6d39",
+          "vout": 0,
+          "amount_sats": 137989080
+        },
+        {
+          "txid": "3296edd1940a63d4b7389c2ad7ce88ed46cc86c1cc9b32ba4da96dcf9b689b05",
+          "vout": 0,
+          "amount_sats": 126376527
+        },
+        {
+          "txid": "3980ec4cac14ab11d8a64e7b3506baeb2f9b6f0df7d83f27e3425fdf15e5eb5d",
+          "vout": 0,
+          "amount_sats": 242614379
+        },
+        {
+          "txid": "74b24d2e7112943335041401a55c80ff29291f9b603af7f406d6413c2de4cb63",
+          "vout": 0,
+          "amount_sats": 100345605
+        },
+        {
+          "txid": "cb011ca4778dda6a0c12ef3611720a170b9e4739c77cbd5d809a7a6320d969a3",
+          "vout": 0,
+          "amount_sats": 317215080
+        },
+        {
+          "txid": "f6d8526103080fb659aa068cc2654faaadc755b0d7b95a0d1e10f823e6e573f9",
+          "vout": 0,
+          "amount_sats": 183710080
+        }
+      ]
+    },
+    {
+      "txid": "e63b729062002a7ba355105a790f276b777c84395089770d11330491e09da155",
+      "block_height": 945698,
+      "total_vin": 66,
+      "total_vout": 1,
+      "direct_spends": 7,
+      "linked_sats": 1142902867,
+      "prior_outputs": [
+        {
+          "txid": "08e5a41c8f96280a4a4166bfed6ca57bdba9f536112d9a6304ddeac4bf2e9456",
+          "vout": 0,
+          "amount_sats": 295847080
+        },
+        {
+          "txid": "1adaec95e170d579e873fe0db05bb76c09be67937a0d41b87904add9e2943d15",
+          "vout": 0,
+          "amount_sats": 198772082
+        },
+        {
+          "txid": "378491921f550886353514aba47867c2ec14e3238cec3c44b2b3b945084ba5a9",
+          "vout": 0,
+          "amount_sats": 156252198
+        },
+        {
+          "txid": "ad89d42e045fcfdf017f5510922334378aef4b16160d2a51c7263a4626bcd601",
+          "vout": 0,
+          "amount_sats": 100092120
+        },
+        {
+          "txid": "b737898bdfd2e970514670c8ce217ecec92f5e9e9c1b0c6c02ce2d01707f187e",
+          "vout": 0,
+          "amount_sats": 135342735
+        },
+        {
+          "txid": "e1f557c653b3d2fb853fa2dd14f1369473520df7ec430c1c424fe1511635c209",
+          "vout": 0,
+          "amount_sats": 144113121
+        },
+        {
+          "txid": "f62bb97fa8eb1750f075458811c74f6dd0f9b6bb34a9bcbd115278e5bcd1aa30",
+          "vout": 0,
+          "amount_sats": 112483531
+        }
+      ]
+    },
+    {
+      "txid": "8cfc94e40f9b4b520c58b67507bfaa12f5cad967b29dcef7c0d755e5639e01b7",
+      "block_height": 978880,
+      "total_vin": 489,
+      "total_vout": 811,
+      "direct_spends": 4,
+      "linked_sats": 1100057202,
+      "prior_outputs": [
+        {
+          "txid": "24a7320ead776cffbeb7ba09b5434d441897fdde70970f89ac5cc615a10db2f2",
+          "vout": 0,
+          "amount_sats": 299989020
+        },
+        {
+          "txid": "2edc07252ebeea84505310f8ddef265254916f67220e7ace36c81734ca33ef10",
+          "vout": 0,
+          "amount_sats": 299984482
+        },
+        {
+          "txid": "521e1398860357c66a4f52450641c1e60cf05286f4dcfaf2e998f5e39173631c",
+          "vout": 0,
+          "amount_sats": 199992350
+        },
+        {
+          "txid": "db9c29f8d7d84d2bcf77db6f52420a897332e5b7fb4e82499d57c05568174220",
+          "vout": 0,
+          "amount_sats": 300091350
+        }
+      ]
+    },
+    {
+      "txid": "7e6632510500d505a3a591d78f52f057f64251c24f2c8bfb860023dcad6b231e",
+      "block_height": 937198,
+      "total_vin": 2,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 999999336,
+      "prior_outputs": [
+        {
+          "txid": "58bdaa90fcf377de894c51f443e9e82d6b17a3647307f3ae59400d665f36f249",
+          "vout": 0,
+          "amount_sats": 499999668
+        },
+        {
+          "txid": "d0d2f74c56fcb7c998f303302021ee67272c517797933da16a71feb22fe0e1fd",
+          "vout": 0,
+          "amount_sats": 499999668
+        }
+      ]
+    },
+    {
+      "txid": "fd0b52913122101a6ed6aca45a4c2349f28e82983470292632a0ae6bf9899990",
+      "block_height": 935052,
+      "total_vin": 12,
+      "total_vout": 1,
+      "direct_spends": 9,
+      "linked_sats": 999475253,
+      "prior_outputs": [
+        {
+          "txid": "0df2dc303af1827d9e8080f6b34039fb58e7f96905e9e6d56b77b9251f8f8f40",
+          "vout": 0,
+          "amount_sats": 110913167
+        },
+        {
+          "txid": "0fefc5bc79146b23c1ec09d8c0cba4717d3ecf188ede0b77dafdd518c7e68c8e",
+          "vout": 0,
+          "amount_sats": 109992120
+        },
+        {
+          "txid": "2744996cd1f140ed83b2a1f85db5082324f3a05f3512abcaa55230944dbd80c2",
+          "vout": 0,
+          "amount_sats": 110010981
+        },
+        {
+          "txid": "707bda9b4ab8ed61c0ece34470e7182457ef047f5def3704c7ee85276d7bdc18",
+          "vout": 0,
+          "amount_sats": 107644270
+        },
+        {
+          "txid": "8b72259adf303044a2007e4714d3add45e25049cd7712b9485c949f082720bd9",
+          "vout": 0,
+          "amount_sats": 110561058
+        },
+        {
+          "txid": "a3771ff75f86d47a6159c254ed8ed95ceae2f44ea60d92a0ec286d689a92e3a0",
+          "vout": 0,
+          "amount_sats": 118795080
+        },
+        {
+          "txid": "b892b914965827c4e694712f38f2136607a86b321d4bb23fa00ea8712ee63676",
+          "vout": 0,
+          "amount_sats": 110241071
+        },
+        {
+          "txid": "bcb2154997f65e592914f9966c65576e7de5a904d0dcc17fa5b5c24bbe8f5401",
+          "vout": 0,
+          "amount_sats": 108833537
+        },
+        {
+          "txid": "dba937193cc90842eff18d049433e50179de460dc7cba65fe6a013608cefd24c",
+          "vout": 0,
+          "amount_sats": 112483969
+        }
+      ]
+    },
+    {
+      "txid": "601cf85a5077dcc1c24b67dc5f450c81a7b223f85e7fdfe9d326678d741d442a",
+      "block_height": 957043,
+      "total_vin": 4,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 863660558,
+      "prior_outputs": [
+        {
+          "txid": "638b9b0908d39fe03843a53cd917002eeaa8a9cc3ba1fa7d6370e9068a9ab7cd",
+          "vout": 0,
+          "amount_sats": 699949000
+        },
+        {
+          "txid": "7995edc62e65324c987b421a24e3a8da522bda7be627000ac104b43c12244474",
+          "vout": 0,
+          "amount_sats": 163711558
+        }
+      ]
+    },
+    {
+      "txid": "92c50241063658309c0d8fa8b88f23ea9d21c37cc3bf49d5d3f2d3bba6ac04c4",
+      "block_height": 957091,
+      "total_vin": 101,
+      "total_vout": 1,
+      "direct_spends": 4,
+      "linked_sats": 699123740,
+      "prior_outputs": [
+        {
+          "txid": "05b9dc924ca907639be93f3d97091a352cd47a76a7191932590ddb44cc06d48a",
+          "vout": 0,
+          "amount_sats": 133251418
+        },
+        {
+          "txid": "28d2c4adcd01ac5bbd70d57529b9b3c5f9cdd11be9172b8d46ef15569172fbf1",
+          "vout": 0,
+          "amount_sats": 139999508
+        },
+        {
+          "txid": "2a6d0fd3b80220b0292770fd7c67aa23851fe4f2d0a32f74c66571683837f994",
+          "vout": 0,
+          "amount_sats": 108016668
+        },
+        {
+          "txid": "2b66af5ca7b2e35969887e8905918b7fb15e251131e826cc48e0aadeed0bcd3c",
+          "vout": 0,
+          "amount_sats": 317856146
+        }
+      ]
+    },
+    {
+      "txid": "7b0175eee23dad8cadbcede98b5ee635cf2ab4d534e4d1f5a4e409680a596f89",
+      "block_height": 957088,
+      "total_vin": 101,
+      "total_vout": 1,
+      "direct_spends": 4,
+      "linked_sats": 573893467,
+      "prior_outputs": [
+        {
+          "txid": "69cd4bd11c64dc581ba7a159ae82f9d3ac3a3f6b14b321afeb0a9e7819b9efdb",
+          "vout": 0,
+          "amount_sats": 132197228
+        },
+        {
+          "txid": "751c178e2d5e38240d283e051151a2c4e5e507a5912930a7010f40e15cace409",
+          "vout": 0,
+          "amount_sats": 199999508
+        },
+        {
+          "txid": "d688bc93d71a4644e907cf0f48f24e6c9d365b114ae6bd8c9b09b2943b3018fa",
+          "vout": 0,
+          "amount_sats": 102271223
+        },
+        {
+          "txid": "fb69b7c58ca879ee2f74cef0daaaa0bede29a1b9457ba6e2d46f4593184c9c41",
+          "vout": 0,
+          "amount_sats": 139425508
+        }
+      ]
+    },
+    {
+      "txid": "e3db0afaec2cf840da9e761d0a57aa5a23dc75a946979ee7dc891849d922d314",
+      "block_height": 957108,
+      "total_vin": 101,
+      "total_vout": 1,
+      "direct_spends": 3,
+      "linked_sats": 535518092,
+      "prior_outputs": [
+        {
+          "txid": "2ca36e61ce9b15c4685b1c74385f8227622d60ab15ec974ce194b4dfa2b3511a",
+          "vout": 0,
+          "amount_sats": 113123076
+        },
+        {
+          "txid": "4170c1562bc68d7fee0fe5afdd3e03d5220ae59c1bcea890aba2faf6fd9d84df",
+          "vout": 0,
+          "amount_sats": 139425508
+        },
+        {
+          "txid": "e3eee62ee5ef808a6e21d2ca83ec183dcb6a87793854ec55debed8eace6c3521",
+          "vout": 0,
+          "amount_sats": 282969508
+        }
+      ]
+    },
+    {
+      "txid": "37bc4a8ec76169b0684a61ce5c14f04cda2dcf397a80b59890d021804fd140f3",
+      "block_height": 972618,
+      "total_vin": 2,
+      "total_vout": 2,
+      "direct_spends": 2,
+      "linked_sats": 522214786,
+      "prior_outputs": [
+        {
+          "txid": "2ec1e6efce0e98c31b313a6f6d17aac48cddacad68bd6259b9046b0cef33de8e",
+          "vout": 0,
+          "amount_sats": 278502896
+        },
+        {
+          "txid": "9dc34b37f9557238dc4c8c4bfd30e65b00e03d625d9ca9e09365dfeeacaf5d69",
+          "vout": 0,
+          "amount_sats": 243711890
+        }
+      ]
+    },
+    {
+      "txid": "7ce1da607b2d58b78cd5db88d19e9a921134016b715f151be4a4385ba7621985",
+      "block_height": 946108,
+      "total_vin": 62,
+      "total_vout": 1,
+      "direct_spends": 3,
+      "linked_sats": 369583807,
+      "prior_outputs": [
+        {
+          "txid": "0e65ec8306d0f918e70496a68b5e014583139a22938db4302bf73428ac12db5d",
+          "vout": 0,
+          "amount_sats": 140756839
+        },
+        {
+          "txid": "2436ed2b2b148bc92354ecc7527a772448bd9178880ebdf535f03448f032aecb",
+          "vout": 0,
+          "amount_sats": 100549125
+        },
+        {
+          "txid": "5f09dc0fe4cfd3837d9a887980ea2760e09b051a6b6ad76887f7e982b13cb954",
+          "vout": 0,
+          "amount_sats": 128277843
+        }
+      ]
+    },
+    {
+      "txid": "4e825923e5d16dfe8bbc1e23be69ea90172975e030dcf76575afb217c035e657",
+      "block_height": 939625,
+      "total_vin": 2,
+      "total_vout": 2,
+      "direct_spends": 2,
+      "linked_sats": 324097884,
+      "prior_outputs": [
+        {
+          "txid": "9c2af8f78a022111c1a2e43c3f2f33a3b15032463fa5e9a63d28e652623ae223",
+          "vout": 0,
+          "amount_sats": 179999248
+        },
+        {
+          "txid": "d1f229a80278c8c0935becd154c7f27196cdb595d0aa21ad96adf1ab31d44e1f",
+          "vout": 0,
+          "amount_sats": 144098636
+        }
+      ]
+    },
+    {
+      "txid": "1a8aa09636f23aebb1e247337a14961504b0118fd62b6c04c8ff2432c41b4273",
+      "block_height": 968001,
+      "total_vin": 2,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 287475098,
+      "prior_outputs": [
+        {
+          "txid": "68e32c719fb40e08617161baf51d87bf61ac01cc743d003743b2be4add4b0680",
+          "vout": 0,
+          "amount_sats": 113078098
+        },
+        {
+          "txid": "ca52a4bd0c77984a94411a76131535ad7ac85b8b73a14c479a3080277d21310a",
+          "vout": 0,
+          "amount_sats": 174397000
+        }
+      ]
+    },
+    {
+      "txid": "0796ee74eb5226dccce42038a57ca3db874e1be1b11ae63de87a9c0d1e8d7eb9",
+      "block_height": 934614,
+      "total_vin": 2,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 214015733,
+      "prior_outputs": [
+        {
+          "txid": "015f80c2b06b56584abd5a530533b5a93370604f76e0a378bfae0f54a90e1809",
+          "vout": 0,
+          "amount_sats": 101500227
+        },
+        {
+          "txid": "4220ce1dfaf1e01c62e9ad3ce40bdd8918b3ca6f47bff334f2bc635f2abe5a1e",
+          "vout": 0,
+          "amount_sats": 112515506
+        }
+      ]
+    },
+    {
+      "txid": "486aa2e87c192162e3359b85024d56b7c1144f68e2942c7b2066a260c493db55",
+      "block_height": 971537,
+      "total_vin": 50,
+      "total_vout": 1,
+      "direct_spends": 2,
+      "linked_sats": 200000000,
+      "prior_outputs": [
+        {
+          "txid": "5e484aeb322aa221669fc153a57fd73628046c4eaff7c5bb00daca6e8b063609",
+          "vout": 1,
+          "amount_sats": 100000000
+        },
+        {
+          "txid": "f90fc15be4665c1bb0eb7ff7b05eeb53cb491382309488dc37c87c03d82da3be",
+          "vout": 1,
+          "amount_sats": 100000000
+        }
+      ]
+    }
+  ],
+  "earlier_reward_batches": [
+    {
+      "date": "2023-12-04",
+      "txid": "3fdffbf88b67f65fe0d8109c7cb187847ad98c13f0be02147407b00e4b6ec5ec",
+      "followup_txid": "c7d4605db4018a2e14786d625a5108b2e0e9386898053ec0f8beed8897618170",
+      "rewards": 20,
+      "principal_sats": 100000000000
+    },
+    {
+      "date": "2024-03-01",
+      "txid": "57029b1d8fdea8e4fec72fdd78f89b6d0630cadcc8c03de07e3736aff28ecc5a",
+      "followup_txid": "62aea2d14e4f5113161356b6b505f93a7ea4c9a51e9b11ccdf45591ae9d29081",
+      "rewards": 40,
+      "principal_sats": 200000000000
+    },
+    {
+      "date": "2024-03-05",
+      "txid": "9f69e4b5f7d9330135178f2c6c1c9fbf18dd0803bad346dbe20cd7f451ed4355",
+      "followup_txid": "5e90795bd25d439ed272fd4d852e23416cc6c289e1317529f00a2d156bfbaa49",
+      "rewards": 20,
+      "principal_sats": 100000000000
+    },
+    {
+      "date": "2024-03-26",
+      "txid": "b6539dbafcc644a37d320ba572a593dbce7184d8d50ac03b67b9ab96802c5ed0",
+      "followup_txid": "40e4821d00238522f72bed95f8f5f462740b5f9b3579df7f74069fd23dd8990a",
+      "rewards": 40,
+      "principal_sats": 200000000000
+    },
+    {
+      "date": "2024-05-22",
+      "txid": "fe6b7bf8fb618e33c56b80bc35dc3a0ca282f78b72fe707acc521b5ee0ebc702",
+      "followup_txid": "bb9dd0ca7b84766dd6a48d024462207d01311b29977db46ccc503a03a8451f92",
+      "rewards": 40,
+      "principal_sats": 200000000000
+    },
+    {
+      "date": "2024-11-15",
+      "txid": "983311045cf0bbf09b9469ed9699585194285494d048a96058e9dd444b33b7ae",
+      "followup_txid": "9a4d6efc5230afe1481efeb9525263c0994543675fbd593491daf3a46151d53b",
+      "rewards": 40,
+      "principal_sats": 200000000000
+    }
+  ]
+}
