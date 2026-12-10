@@ -1337,5 +1337,79 @@
       "rewards": 40,
       "principal_sats": 200000000000
     }
+  ],
+  "context_cases": [
+    {
+      "id": "december-10-consolidation",
+      "source_address": "1ZhKkzRLLfpNGNHf8qDDH7uRZtaMue7tR",
+      "prior_outgoing_txid": "4b120a73ee883ad561f971d136513413d025d848b467ee44c1014d1fda2def73",
+      "prior_outgoing_utc": "2011-06-03T11:37:32+00:00",
+      "total_input_sats": 56823000000,
+      "total_input_count": 1689,
+      "ledger_sats": 32164000000,
+      "not_in_ledger_sats": 24659000000,
+      "batches": [
+        {
+          "block": 979491,
+          "confirmed_utc": "2026-12-10T01:26:21+00:00",
+          "txid": "e434c06c9e985e4703765cb0e9a6d5380d932c020fff0d0d72710bd0f7cead08",
+          "inputs": 500,
+          "in_sats": 32164000000,
+          "common_p2sh": "3F98DUKfmmriWp9CYkMMoybNLb7wJ5oPRq",
+          "second_hop_txid": "658605849f8f003f9b576580f809e1a0033881ad00675d5eb4acabde1a47ef13",
+          "second_hop_block": 979492,
+          "p2wsh": "bc1qystcfdgp8p7n2xhplxlzwgkz3uzaqgtysxkjyp70s2h8f0e8rp6qa8mlma",
+          "final_sats": 32163662252,
+          "funded_after_prior_2011_spend_inputs": 0,
+          "funded_after_prior_2011_spend_sats": 0,
+          "included_in_ledger": true
+        },
+        {
+          "block": 979496,
+          "confirmed_utc": "2026-12-10T02:23:51+00:00",
+          "txid": "048c950fa9d33432aff96d2fd4de8bcbdf1138eb5bdebff4905a4b53479a78e0",
+          "inputs": 500,
+          "in_sats": 11697000000,
+          "common_p2sh": "3F98DUKfmmriWp9CYkMMoybNLb7wJ5oPRq",
+          "second_hop_txid": "083bd74250e4c44dfd8605ce2e4f98477048dc00bd9e19382d18ee9cd6a0999a",
+          "second_hop_block": 979497,
+          "p2wsh": "bc1qmctsu88hcmlk5ty2qg7hw5evyppasskqcu8va2sd0w2q6rslyjgqjp46ra",
+          "final_sats": 11696751105,
+          "funded_after_prior_2011_spend_inputs": 0,
+          "funded_after_prior_2011_spend_sats": 0,
+          "included_in_ledger": false
+        },
+        {
+          "block": 979499,
+          "confirmed_utc": "2026-12-10T03:19:55+00:00",
+          "txid": "046cd42ac55cbc22daef7508ddeedc6be0b5017173c35fa1e27b3b53430502aa",
+          "inputs": 500,
+          "in_sats": 9224000000,
+          "common_p2sh": "3F98DUKfmmriWp9CYkMMoybNLb7wJ5oPRq",
+          "second_hop_txid": "446caba9b5c43d0ef8ecd0973f5fc48eb0fd37faef779087115ec413797647ba",
+          "second_hop_block": 979500,
+          "p2wsh": "bc1qv0fw2a2a4y2mtg0qnl7k5uefx6nw8teqj8tf50wfc59a3hfge4jqyywfdz",
+          "final_sats": 9223751105,
+          "funded_after_prior_2011_spend_inputs": 0,
+          "funded_after_prior_2011_spend_sats": 0,
+          "included_in_ledger": false
+        },
+        {
+          "block": 979508,
+          "confirmed_utc": "2026-12-10T04:15:50+00:00",
+          "txid": "9c7f36b6f91fc2f9df6f97cd71e0301936e2104fb74bc827d3307788ec66b758",
+          "inputs": 189,
+          "in_sats": 3738000000,
+          "common_p2sh": "3F98DUKfmmriWp9CYkMMoybNLb7wJ5oPRq",
+          "second_hop_txid": "fb45a48898cbe09b2e2c70ba2f8ee96bf9281bea78d1f78c61f1f466f4471d16",
+          "second_hop_block": 979509,
+          "p2wsh": "bc1q7vjrhpf8k4npcx5wtjk7s52hh4el2402th3vd7d5xw2enx0ngptq9mg0ca",
+          "final_sats": 3737903004,
+          "funded_after_prior_2011_spend_inputs": 8,
+          "funded_after_prior_2011_spend_sats": 54000000,
+          "included_in_ledger": false
+        }
+      ]
+    }
   ]
 }

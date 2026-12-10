@@ -53,7 +53,7 @@ const total = Number(process.env.EXPECTED_ROWS || require('../docs/dormant-spend
    await p.locator('#sort').selectOption('oldest');
    assert.match(await p.locator('#rows tr').first().innerText(),/2026-01-01/);
    await p.locator('#sort').selectOption('newest');
-   assert.match(await p.locator('#rows tr').first().innerText(),/2026-12-09/);
+   assert.ok((await p.locator('#rows tr').first().innerText()).includes(require('../docs/dormant-spends.json').latest_listed_utc.slice(0,10)));
    await p.locator('#verified-later-joins summary').click();
    assert.equal(await p.locator('details[open]').count(),1);
    await p.close();

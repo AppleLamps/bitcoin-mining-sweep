@@ -43,7 +43,7 @@ assert.equal(amount(body.rows[0]),210000000000);
 const largest=body.rows[0];
 assert.equal(previous.disabled,true);
 assert.equal(next.disabled,false);
-assert.match(shown.textContent,/Showing 1–25 of 2,156 records/);
+assert.ok(shown.textContent.includes(`Showing 1–25 of ${data.records.length.toLocaleString('en-US')} records`));
 scroller.scrollTop=300;
 next.events.click();
 assert.equal(scroller.scrollTop,0);

@@ -65,7 +65,7 @@ const root = 'https://mempool.space/';
 let dataPromise;
 function getRecords() {
   if (!dataPromise) {
-    dataPromise = fetch('dormant-spends.json?v=ledger-3').then(r => {
+    dataPromise = fetch('dormant-spends.json?v=ledger-4').then(r => {
       if (!r.ok) throw new Error('Could not load the ledger export');
       return r.json();
     }).catch(err => {dataPromise = null; throw err;});

@@ -38,7 +38,7 @@ one_btc='7978d946bef173f16c2ed9ed842b2be07b2420401a4011bc198240d19d8a3a00'
 edge=[r for r in rows if r['txid']==one_btc]
 assert len(edge)==5 and len({r['source_address'] for r in edge})==5
 assert all(r['amount_sats']==100_000_000 for r in edge)
-assert data['block_scan']['latest_block']>=data['latest_listed_block']
+assert data['block_scan']['latest_block']>=data['block_scan']['first_block']
 assert f"{data['block_scan']['latest_block']:,}" in page
 assert all(';'.join(r['origin_outpoints'] or [])==c['origin_outpoints'] for r,c in zip(rows,export))
 assert len({o for r in rows for o in r['origin_outpoints'] or []})==sum(len(r['origin_outpoints'] or []) for r in rows)
@@ -144,3 +144,22 @@ assert case['amount_sats']+trace['other_input_sats']-trace['payout_fee_sats']==s
 assert sum(all_payouts.values())-trace['merge_fee_sats']==trace['merge_output_sats']==6_400_272_393
 assert 'Download the 93-output trace (CSV)' in page and f'href="{trace["csv"]}" download' in page
 print('October case reconciles 93 original outputs and 25 payouts with unchanged ledger-linked totals')
+
+# Individually verified spends beyond the scan do not imply new contiguous coverage.
+case = next(c for c in evidence['context_cases'] if c['id']=='december-10-consolidation')
+post = {r['txid']:r for r in rows if r['spend_height'] > data['block_scan']['latest_block']}
+first_transfer = case['batches'][0]['txid']
+reward_tx = '21d712fe906a718925f30bd3ba94d6f31313457578a78c690f4199fb1316f7d3'
+assert set(post) == {first_transfer, reward_tx}
+assert data['block_scan']['latest_block'] == 979453
+assert post[reward_tx]['origin_height'] == 68426 and post[reward_tx]['spend_height'] == 979531
+assert post[reward_tx]['held_seconds'] == 517615604
+assert post[reward_tx]['amount_sats'] == 5000000000
+assert post[first_transfer]['origin_height'] == 98570 and post[first_transfer]['spend_height'] == 979491
+assert len(post[first_transfer]['origin_outpoints']) == 500
+assert post[first_transfer]['amount_sats'] == case['ledger_sats'] == 32164000000
+assert [b['txid'] in post for b in case['batches']] == [True,False,False,False]
+assert case['total_input_sats'] == 56823000000 and case['not_in_ledger_sats'] == 24659000000
+assert 'Plus 2 individually verified records after that block.' in page
+assert 'id="december-10-consolidation"' in page
+print('Two beyond-scan rows and four related payouts reconcile without double-counting')
