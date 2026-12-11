@@ -30304,6 +30304,50 @@
     "txid": "4344c8e480d05420e8ca608f138e1916442645d58376aa66a2de98d45f09f63f"
   },
   {
+    "origin_height": 146055,
+    "origin_txid": "2946267bf360d8856f95fabfb7d87651464c0ecf3adc0bf7f308f1fe6baada5d",
+    "origin_vout": 76,
+    "source_script": "76a91421a2d912cb46314bb0a55decbc4be8d2d950d5ab88ac",
+    "origin_outpoints": [
+      "2946267bf360d8856f95fabfb7d87651464c0ecf3adc0bf7f308f1fe6baada5d:76"
+    ],
+    "source_address": "144rPCpkEhdbiLXcuuBHX1Jo3YBUUmft6d",
+    "amount_sats": 100000000,
+    "spend_height": 979460,
+    "confirmed_utc": "2026-12-09T19:19:09+00:00",
+    "txid": "72ec6d746dfa484d731a78b13350e559c674fd7c4944989374f0e34fc0ae8f16"
+  },
+  {
+    "origin_height": 107186,
+    "origin_txid": "1c88499a78663d1a1a7e67c86640f726b1980ae13bdd648d724f993ea286bbf8",
+    "origin_vout": 1,
+    "source_script": "76a914d426954fcb516fc266dac6bbd90124dd4afed52b88ac",
+    "origin_outpoints": [
+      "1c88499a78663d1a1a7e67c86640f726b1980ae13bdd648d724f993ea286bbf8:1",
+      "73a468a34c7eef73be2abaa750ef0d07d63576b756bb1aabd89778b190e8bf22:0",
+      "db33982c5cef9ca2c7e1897128e1beeb68d486ff941a07dc5d000382bcd9cbd4:0"
+    ],
+    "source_address": "1LLkUUnwehPovTxvq7Ng9A8yomRzoGvMag",
+    "amount_sats": 4000000000,
+    "spend_height": 979472,
+    "confirmed_utc": "2026-12-09T21:51:59+00:00",
+    "txid": "806656f71e1bf809d55ef985a685d88c709f7786dc760a104ffb9c75ab5a3507"
+  },
+  {
+    "origin_height": 109326,
+    "origin_txid": "07aa60baa4d29acda244aa6935e2cf8006cfcf9f26ed2b965224506946b77c54",
+    "origin_vout": 0,
+    "source_script": "76a914f96eebc1afed725362d3fc9cda563db10e96f1d988ac",
+    "origin_outpoints": [
+      "07aa60baa4d29acda244aa6935e2cf8006cfcf9f26ed2b965224506946b77c54:0"
+    ],
+    "source_address": "1Pjt8gq436DLo3woMQ7jrizvJtnrmdyfbv",
+    "amount_sats": 100000000,
+    "spend_height": 979482,
+    "confirmed_utc": "2026-12-10T00:04:58+00:00",
+    "txid": "a03abed70b5e01971949a63b68ac86826551a3bbb4084982074dc5cabf83609e"
+  },
+  {
     "origin_height": 98570,
     "origin_txid": "e984265536f3237eaa518d97d97649cb52c102c493f8b4f9fc953b610aa9f1a0",
     "origin_vout": 0,

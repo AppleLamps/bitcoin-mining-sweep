@@ -150,7 +150,16 @@ case = next(c for c in evidence['context_cases'] if c['id']=='december-10-consol
 post = {r['txid']:r for r in rows if r['spend_height'] > data['block_scan']['latest_block']}
 first_transfer = case['batches'][0]['txid']
 reward_tx = '21d712fe906a718925f30bd3ba94d6f31313457578a78c690f4199fb1316f7d3'
-assert set(post) == {first_transfer, reward_tx}
+new_rows = {
+    '806656f71e1bf809d55ef985a685d88c709f7786dc760a104ffb9c75ab5a3507': (979472, 4000000000, 3, 499550998),
+    'a03abed70b5e01971949a63b68ac86826551a3bbb4084982074dc5cabf83609e': (979482, 100000000, 1, 498640173),
+    '72ec6d746dfa484d731a78b13350e559c674fd7c4944989374f0e34fc0ae8f16': (979460, 100000000, 1, 480378872),
+}
+assert set(post) == {first_transfer, reward_tx, *new_rows}
+for txid, (height, sats, count, seconds) in new_rows.items():
+    row = post[txid]
+    assert row['group'] == 'History checked'
+    assert (row['spend_height'], row['amount_sats'], len(row['origin_outpoints']), row['held_seconds']) == (height, sats, count, seconds)
 assert data['block_scan']['latest_block'] == 979453
 assert post[reward_tx]['origin_height'] == 68426 and post[reward_tx]['spend_height'] == 979531
 assert post[reward_tx]['held_seconds'] == 517615604
@@ -160,6 +169,6 @@ assert len(post[first_transfer]['origin_outpoints']) == 500
 assert post[first_transfer]['amount_sats'] == case['ledger_sats'] == 32164000000
 assert [b['txid'] in post for b in case['batches']] == [True,False,False,False]
 assert case['total_input_sats'] == 56823000000 and case['not_in_ledger_sats'] == 24659000000
-assert 'Plus 2 individually verified records after that block.' in page
+assert 'Plus 5 individually verified records after that block.' in page
 assert 'id="december-10-consolidation"' in page
-print('Two beyond-scan rows and four related payouts reconcile without double-counting')
+print('Five beyond-scan rows and four related payouts reconcile without double-counting')
